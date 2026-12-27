@@ -121,6 +121,7 @@ typedef struct {
     int ignoreSSML;
     int smartSymbols, smartEmoji;
     int numberMode, digitThreshold;
+    int universalRate, rateBoost;
     int capitalPitchChange;
     char *dictionaryDirectory;
 } ModuleConfig;
@@ -382,9 +383,17 @@ static int relative_value(int requested, int baseline, int maximum)
 }
 
 /* -100..0 covers ECI speed 0..50 and 0..100 covers 50..250, the same upper
- * limit as the NVDA add-on's rate boost. 0 is the engine's normal speed. */
+ * limit as the NVDA add-on's rate boost. 0 is the engine's normal speed.
+ * UniversalRate uses ReLoq's 0..100 scale instead: Orca sends its rate as
+ * 2 * rate - 100. */
 static int native_speed(int requested)
 {
+    if (config.universalRate) {
+        int percent = (requested + 100) / 2;
+
+        percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
+        return eciSpeedFromRate(percent, config.rateBoost);
+    }
     return requested < 0 ? 50 + requested / 2 : 50 + requested * 2;
 }
 
@@ -1164,6 +1173,10 @@ int module_config(const char *configFile)
             config_flag(key, value, &config.smartSymbols);
         } else if (!strcasecmp(key, "SmartEmoji")) {
             config_flag(key, value, &config.smartEmoji);
+        } else if (!strcasecmp(key, "UniversalRate")) {
+            config_flag(key, value, &config.universalRate);
+        } else if (!strcasecmp(key, "RateBoost")) {
+            config_flag(key, value, &config.rateBoost);
         } else if (!strcasecmp(key, "IgnoreSSML")) {
             config_flag(key, value, &config.ignoreSSML);
         } else if (!strcasecmp(key, "AcousticTiming")) {
