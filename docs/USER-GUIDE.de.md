@@ -10,7 +10,7 @@ Das NVDA-Add-on und die App für iOS und Mac haben jetzt eine gemeinsame Version
 
 In NVDA hebt „Lautstärkeverstärkung“ die Ausgabe um bis zu 12 dB an, ohne zu übersteuern. „Stimmmodell“ wechselt zwischen männlich und weiblich. Beide findest du in den Spracheinstellungen. Unter „Eloqution“ legt „Feste ECI-Geschwindigkeit verwenden“ ein genaues Tempo von 0 bis 250 fest. Änderst du NVDAs Geschwindigkeit oder die Geschwindigkeitsverstärkung, schaltet sich die feste Geschwindigkeit mit einer Ansage aus.
 
-Eine Sprechgeschwindigkeit klingt jetzt überall gleich. NVDA verwendet immer Eloqutions universelle Skala von 0 bis 100, die App jetzt standardmäßig auch. Stelle auf jedem Gerät denselben Prozentwert und dieselbe Geschwindigkeitsverstärkung ein. Die App beginnt außerdem wie NVDA mit einer Abtastrate von 11,025 kHz.
+Eine Sprechgeschwindigkeit klingt jetzt überall gleich. NVDA verwendet immer Eloqutions universelle Skala von 0 bis 100, die App jetzt standardmäßig auch. Stelle auf jedem Gerät denselben Prozentwert und dieselbe Geschwindigkeitsverstärkung ein. Die App beginnt außerdem wie NVDA mit einer Abtastrate von 11,025 kHz. „Camel-Case-Wörter zerlegen“ ist jetzt in beiden standardmäßig eingeschaltet, sodass „iMessage“ als zwei Wörter gelesen wird. Eine in die App importierte Einstellungsdatei behält ihre eigene Auswahl. Das NVDA-Add-on lässt außerdem einen Buchstaben mit folgender Zahl wie „A4“ zusammen.
 
 Das Add-on sucht Updates jetzt in den Veröffentlichungen von leibylucw/Eloqution.
 

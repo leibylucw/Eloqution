@@ -56,7 +56,7 @@ immediately, and the next utterance uses them.
     breathiness. Each voice can be reset to its defaults.
 - **Output and reading**: sample rate (8–48 kHz), mellow mode, pause
   shortening, abbreviation dictionary, phrase prediction, original question
-  intonation, splitting of unfamiliar English and camel-case words, ECI tags, and the original 5 ms
+  intonation, splitting of camel-case words (on by default) and unfamiliar English words, ECI tags, and the original 5 ms
   acoustic timing per language.
 - **Equalizer**: Balanced, Warm, Bright, Smooth or custom bass, midrange and
   treble (±12 dB). There are also five advanced peaking filters, each with

@@ -518,7 +518,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                                              ("en-US", False, False), ("en-US", False, True), ("en-US", True, False),
                                              ("en-US", True, True)):
                     driver._wordSegmentation, driver._camelCase = segment, camel
-                    words = ("CDs", "DVDs", "IDs", "PDFs", "URLs", "PACs", "FAQs", "SMSs", "MP3", "CDs3")
+                    words = ("CDs", "DVDs", "IDs", "PDFs", "URLs", "PACs", "FAQs", "SMSs", "MP3", "CDs3", "A4", "x64")
                     if camel or (segment and lang == "en-US"):
                         words += ("BlindCDs",)
                     for word in words:
@@ -1382,13 +1382,13 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                         fresh.initSettings()
                         assert not hasattr(fresh, '_f0GlideMs'), 'F0 glide is controlled only by its tag'
                         assert not fresh._pitchInHertz and fresh.pitch == 65
-                        assert not fresh._wordSegmentation and not fresh._camelCase
+                        assert not fresh._wordSegmentation and fresh._camelCase
                         assert fresh._camelDictionaryPriority
-                        fresh._wordSegmentation = fresh._camelCase = True
+                        fresh._wordSegmentation, fresh._camelCase = True, False
                         fresh._camelDictionaryPriority = False
                         fresh.saveSettings()
                         assert profile["speech"][fresh.name]["_wordSegmentation"] is True
-                        assert profile["speech"][fresh.name]["_camelCase"] is True
+                        assert profile["speech"][fresh.name]["_camelCase"] is False
                         assert profile["speech"][fresh.name]["_camelDictionaryPriority"] is False
                         fresh.configure_pitch_hertz(True, 151)
                         assert (fresh._rateInEci, fresh._rateEci, fresh._rateInWpm, fresh._rateWpm) == (False, 55, False, 150)
@@ -1451,7 +1451,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                                 fresh._eqCustomMid,fresh._eqCustomHigh)==(True,4,6,-2,3)
                         assert fresh.equalizer_filters()[0]==(True,777,6,50)
                         assert fresh.equalizer_filters()[4]==(True,22000,-4,150)
-                        assert fresh._wordSegmentation and fresh._camelCase
+                        assert fresh._wordSegmentation and not fresh._camelCase
                         assert not fresh._camelDictionaryPriority
                         fresh.voice = "2"
                         fresh.language = "en_US"

@@ -163,7 +163,7 @@ struct ReLoqSettings: Codable, Equatable {
     var phrasePrediction = false
     var originalQuestions = false
     var wordSegmentation = false
-    var camelCase = false
+    var camelCase = true
     /// Look whole CamelCase words up in the dictionaries before splitting them.
     var camelDictionaryPriority = true
     /// Process inline ECI commands such as `vs50 in the text.

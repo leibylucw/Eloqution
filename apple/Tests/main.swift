@@ -276,7 +276,8 @@ let standard = ReLoqSettings()
 check(providerSamples("Hello, testing.", standard) == originalSpeech, "restore defaults")
 // The NVDA add-on starts with the same values.
 check(standard.sampleRateHertz == 11025 && standard.manualWpm == 150 && standard.manualSpeed == 55 &&
-      standard.volumeGainDb == 0 && standard.camelDictionaryPriority, "defaults shared with NVDA")
+      standard.volumeGainDb == 0 && standard.camelCase && standard.camelDictionaryPriority, "defaults shared with NVDA")
+check(providerSamples("iMessage", standard) != providerSamples("imessage", standard), "camel case splits by default")
 var gained = ReLoqSettings()
 gained.volumeGainDb = 6
 let gainedSpeech = providerSamples("Hello, testing.", gained)

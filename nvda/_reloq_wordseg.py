@@ -288,8 +288,10 @@ def plural_acronym(word):
 def builtin_acronym(word):
     """Recognize initialism plurals and uppercase initialisms with digits.
 
-    Mixed-case names such as iPhone remain ordinary CamelCase unless a
-    pronunciation dictionary explicitly identifies them.
+    A single letter with a number, such as A4, also stays whole: a space
+    would let the engine read the letter as a word. Mixed-case names such as
+    iPhone remain ordinary CamelCase unless a pronunciation dictionary
+    explicitly identifies them.
     """
     if plural_acronym(word):
         return True
@@ -297,6 +299,8 @@ def builtin_acronym(word):
     if len(head) != len(word) and plural_acronym(head):
         return True
     letters = [c for c in word if not unicodedata.category(c).startswith("M")]
+    if len(letters) > 1 and letters[0].isalpha() and all(c.isdecimal() for c in letters[1:]):
+        return True
     return (sum(_upper(c) for c in letters) >= 2 and any(c.isdecimal() for c in letters)
             and all(_upper(c) or c.isdecimal() for c in letters))
 

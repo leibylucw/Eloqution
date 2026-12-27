@@ -10,7 +10,7 @@ The NVDA add-on and the iOS and Mac app now share one version and build number, 
 
 In NVDA, “Volume gain” raises the output by up to 12 dB without clipping, and “Voice model” switches between male and female. Both are in the Speech settings. Under “Eloqution”, “Use a fixed ECI speed” sets an exact speed from 0 to 250. Changing NVDA's rate or rate boost turns it off with an announcement.
 
-A speech rate sounds the same everywhere. NVDA always uses Eloqution's universal scale of 0 to 100, and the app now does so by default. Use the same percentage and the same rate boost setting on each device. The app also starts with a sample rate of 11.025 kHz, as in NVDA.
+A speech rate sounds the same everywhere. NVDA always uses Eloqution's universal scale of 0 to 100, and the app now does so by default. Use the same percentage and the same rate boost setting on each device. The app also starts with a sample rate of 11.025 kHz, as in NVDA. “Split camel-case words” is now on by default in both, so “iMessage” is read as two words. A settings file imported into the app keeps its own choice. The NVDA add-on also keeps a letter followed by a number, such as “A4”, whole.
 
 The add-on now looks for updates in the leibylucw/Eloqution releases.
 

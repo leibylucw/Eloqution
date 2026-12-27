@@ -424,7 +424,7 @@ class SynthDriver(BaseSynthDriver):
             NumericDriverSetting(f"_eqFilter{i}Width", _("Equalizer filter bandwidth"), defaultVal=100, minVal=10, maxVal=400),
         )),
         BooleanDriverSetting("_wordSegmentation", _("Split unfamiliar English words"), defaultVal=False),
-        BooleanDriverSetting("_camelCase", _("Split camel case"), defaultVal=False),
+        BooleanDriverSetting("_camelCase", _("Split camel case"), defaultVal=True),
         BooleanDriverSetting("_camelDictionaryPriority", _("Give dictionaries priority over camel case"), defaultVal=True),
     )
 
@@ -494,7 +494,7 @@ class SynthDriver(BaseSynthDriver):
         for key, _, value in CUSTOM_PAUSES:
             setattr(self, key, value)
         self._wordSegmentation = False
-        self._camelCase = False
+        self._camelCase = True
         self._camelDictionaryPriority = True
         self._applied_segmentation = (False, False, False)
         self._wordseg_keys = None
