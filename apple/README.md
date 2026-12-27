@@ -41,6 +41,13 @@ immediately, and the next utterance uses them.
 - **Voice settings**
   - Speed follows VoiceOver and apps, with an optional rate boost, or is
     set by hand as ECI speed (0–250) or words per minute.
+  - **Use universal speech rate** (off by default) puts a VoiceOver percentage
+    on ReLoq's own 0–100 scale, so the same rate sounds the same on every
+    platform that supports it, including the NVDA add-on. Set rate boost the
+    same way everywhere. It also applies to Spoken Content and apps, whose
+    normal rate becomes 50 (ECI 95 instead of 55). The conversion relies on
+    the observed VoiceOver range of 0–100% SSML rate for the lower half of
+    the slider and 100–400% for the upper half; Apple doesn't document it.
   - Pitch and volume can follow VoiceOver and apps. Volume gain goes up to
     +12 dB with a peak limiter. Pitch decline is adjustable.
   - Each of the eight voices can be edited: pitch (native 0–100 or exact

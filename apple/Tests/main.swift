@@ -193,6 +193,32 @@ check(restoredTiming == customTiming && restoredTiming.pauseMode == 3 &&
 check(ReLoqVoiceMath.targetSpeed(1) == ReLoqVoiceMath.normalSpeed, "normal rate maps to native 55")
 let double = ReLoqVoiceMath.targetSpeed(2)
 check(abs(ReLoqVoiceMath.timeScale(55) / ReLoqVoiceMath.timeScale(double) - 2) < 0.1, "twice the rate: \(double)")
+
+// Universal speech rate: the engine owns the scale, and SSML rates carry
+// VoiceOver's float noise.
+var universal = ReLoqSettings()
+check(!universal.universalRate, "universal rate defaults off")
+check(ReLoqVoiceMath.requestedSpeed(1, settings: universal) == 55, "default rate scale is unchanged")
+universal.universalRate = true
+let universalSpeeds: [(ssml: String, percent: Int, normal: Int, boosted: Int)] = [
+    ("0%", 0, 40, 64), ("20%", 10, 51, 83), ("50%", 25, 68, 110), ("89.937485%", 45, 90, 147),
+    ("100%", 50, 95, 157), ("130.0%", 55, 100, 166), ("160.00002%", 60, 106, 176),
+    ("189.99995%", 65, 112, 184), ("249.99998%", 75, 122, 203), ("250%", 75, 122, 203),
+    ("340%", 90, 139, 230), ("400%", 100, 150, 250), ("900%", 100, 150, 250),
+]
+for row in universalSpeeds {
+    let ratio = ReLoqSSMLReader.rateFactor(row.ssml)!
+    check(ReLoqVoiceMath.voiceOverPercent(ratio) == row.percent, "\(row.ssml) is VoiceOver \(row.percent)%")
+    universal.rateBoost = false
+    check(ReLoqVoiceMath.requestedSpeed(ratio, settings: universal) == row.normal, "universal speed at \(row.percent)%")
+    universal.rateBoost = true
+    check(ReLoqVoiceMath.requestedSpeed(ratio, settings: universal) == row.boosted, "boosted universal speed at \(row.percent)%")
+}
+for percent in 0...100 {
+    let ratio = percent <= 50 ? Double(percent) / 50 : 1 + Double(percent - 50) * 3 / 50
+    check(ReLoqVoiceMath.voiceOverPercent(ratio) == percent, "VoiceOver \(percent)% survives the SSML rate")
+}
+check(try! ReLoqSettings.imported(universal.exported()) == universal, "universal rate survives settings export")
 check(ReLoqVoiceMath.scaledPitch(65, factor: 1) == 65, "pitch factor 1 keeps the pitch")
 check(ReLoqVoiceMath.scaledPitch(65, factor: 1.2) > 65, "higher pitch factor")
 

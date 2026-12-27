@@ -93,8 +93,11 @@ struct ReLoqSettings: Codable, Equatable {
 
     /// Follow the rate that VoiceOver or the app requests.
     var systemRate = true
-    /// Multiplies the requested rate by 1.6.
+    /// Multiplies the requested rate by 1.6, or selects the faster range of
+    /// the universal rate when `universalRate` is on.
     var rateBoost = false
+    /// Put the requested rate on ReLoq's universal 0...100 scale.
+    var universalRate = false
     /// Manual speed: words per minute instead of native ECI speed.
     var speedWpmMode = true
     var manualSpeed = 55
@@ -191,6 +194,7 @@ struct ReLoqSettings: Codable, Equatable {
         }
         read(.systemRate, &systemRate)
         read(.rateBoost, &rateBoost)
+        read(.universalRate, &universalRate)
         read(.speedWpmMode, &speedWpmMode)
         read(.manualSpeed, &manualSpeed)
         read(.manualWpm, &manualWpm)

@@ -26,6 +26,7 @@ struct VoiceSettingsView: View {
             Section {
                 Toggle("Control speed through VoiceOver and apps", isOn: $store.settings.systemRate)
                 if store.settings.systemRate {
+                    Toggle("Use universal speech rate", isOn: $store.settings.universalRate)
                     Toggle("Rate boost", isOn: $store.settings.rateBoost)
                 } else {
                     Picker("Speed scale", selection: $store.settings.speedWpmMode) {
@@ -43,6 +44,10 @@ struct VoiceSettingsView: View {
             } footer: {
                 Text("When speed follows VoiceOver and apps, their normal rate is native speed 55 and twice "
                      + "the rate is about twice as fast. Rate boost multiplies the requested rate by 1.6. "
+                     + "Universal speech rate puts VoiceOver's percentage on ReLoq's own 0–100 scale, so the same "
+                     + "rate sounds the same on every platform that supports it, NVDA included. Rate boost then "
+                     + "selects a faster range; set it the same way everywhere. Apps at their normal rate speak "
+                     + "at 50, about twice as fast as before. "
                      + "Words per minute are approximate and depend on the language, word lengths and pauses.")
             }
 

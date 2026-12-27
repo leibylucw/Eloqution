@@ -46,6 +46,24 @@ enum ReLoqVoiceMath {
         return low
     }
 
+    /// VoiceOver's rate percentage for the SSML rate it sends (1 is 100%).
+    /// This is also ReLoq's universal 0...100 rate.
+    /// Observed, not documented by Apple: the slider's lower half is sent as
+    /// 0...100% and its upper half as 100...400%.
+    static func voiceOverPercent(_ ratio: Double) -> Int {
+        guard ratio.isFinite, ratio >= 0 else { return 50 }
+        let percent = ratio <= 1 ? ratio * 50 : 50 + (ratio - 1) * 50 / 3
+        return Int(min(percent, 100).rounded())
+    }
+
+    /// Native speed for a rate requested by VoiceOver or an app.
+    static func requestedSpeed(_ ratio: Double, settings: ReLoqSettings) -> Int {
+        if settings.universalRate {
+            return Int(eciSpeedFromRate(Int32(voiceOverPercent(ratio)), settings.rateBoost ? 1 : 0))
+        }
+        return targetSpeed(ratio * (settings.rateBoost ? 1.6 : 1))
+    }
+
     static func pitchHertz(native value: Int) -> Double {
         35.11023877 + 4.889761232 * pow(2, 0.06306456 * Double(value))
     }
