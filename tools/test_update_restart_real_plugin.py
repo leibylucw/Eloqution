@@ -73,12 +73,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             import core
             import gui
             from gui import addonGui
-            from globalPlugins import reloqCDictionaries
-            from synthDrivers.reloqC import _reloq_updates
+            from globalPlugins import eloqutionDictionaries
+            from synthDrivers.eloqution import _reloq_updates
 
             self.addonHandler = addonHandler
             self.core, self.gui, self.addonGui = core, gui, addonGui
-            self.api, self.reloq_plugin = api, reloqCDictionaries
+            self.api, self.reloq_plugin = api, eloqutionDictionaries
             self.updates = _reloq_updates
             self.original_check, self.original_download = _reloq_updates.check, _reloq_updates.download
             self.original_restart = core.restart
@@ -103,19 +103,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             self.auto_offer_answered = False
             self.notes_focus_requested = False
             self.finish_scheduled = False
-            self.pending_install = Path(__file__).resolve().parents[2] / 'reloqC.pendingInstall'
+            self.pending_install = Path(__file__).resolve().parents[2] / 'eloqution.pendingInstall'
             assert not self.pending_install.exists()
             wx.CallLater(100, self.poll)
 
             if MODE.startswith('manual'):
                 self.frame = wx.Frame(gui.mainFrame, title='ReLoq test settings')
                 class Panel(wx.Panel):
-                    on_package_update = reloqCDictionaries.EloquenceSettingsPanel.on_package_update
+                    on_package_update = eloqutionDictionaries.EloquenceSettingsPanel.on_package_update
                 self.panel = Panel(self.frame)
                 self.panel.package_update = None
                 self.panel.package_pending = False
                 self.panel.closing = False
-                self.panel.installed_name = 'reloqC'
+                self.panel.installed_name = 'eloqution'
                 self.panel.installed_version = '2.4.1'
                 self.panel.package_button = _Control()
                 self.panel.package_status = _Control()
@@ -125,18 +125,18 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 from globalPlugins import reloqUpdateRestartProbe
                 from gui.settingsDialogs import NVDASettingsDialog
                 self.settings_class = NVDASettingsDialog
-                self.panel_class = reloqCDictionaries.EloquenceSettingsPanel
+                self.panel_class = eloqutionDictionaries.EloquenceSettingsPanel
                 matches = [plugin for plugin in globalPluginHandler.runningPlugins
                            if isinstance(plugin, reloqUpdateRestartProbe.GlobalPlugin)]
                 assert len(matches) == 1, 'Offline update helper did not load'
                 matches[0]._prepare(None)
             elif MODE in ('automatic-no', 'automatic-decline'):
-                config.conf['reloqCUpdates']['automatic'] = True
-                config.conf['reloqCUpdates']['lastOffered'] = ''
-                self.plugin = reloqCDictionaries.GlobalPlugin.__new__(reloqCDictionaries.GlobalPlugin)
+                config.conf['eloqutionUpdates']['automatic'] = True
+                config.conf['eloqutionUpdates']['lastOffered'] = ''
+                self.plugin = eloqutionDictionaries.GlobalPlugin.__new__(eloqutionDictionaries.GlobalPlugin)
                 self.plugin._closed = False
                 self.plugin._offered = set()
-                self.plugin._addon_name = 'reloqC'
+                self.plugin._addon_name = 'eloqution'
                 self.install_started = True
                 self.plugin._offer_update(self.candidate)
             else:

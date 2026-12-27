@@ -61,7 +61,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             import speechDictHandler
             from speechDictHandler.types import SpeechDictEntry
             import synthDriverHandler
-            import synthDrivers.reloqC as reloq
+            import synthDrivers.eloqution as reloq
             import speechViewer
             self.viewer_records = []
             speechViewer.isActive = True
@@ -76,7 +76,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             nvwave.WavePlayer = self.player
             reloq.SynthDriver._make_player = staticmethod(self.player)
             speech.cancelSpeech()
-            if not synthDriverHandler.setSynth('reloqC'): raise RuntimeError('could not select ReLoq C')
+            if not synthDriverHandler.setSynth('eloqution'): raise RuntimeError('could not select ReLoq C')
             self.synth = synthDriverHandler.getSynth()
             temporary = next(d for d in speechDictHandler.listAvailableSpeechDictDefinitions()
                              if getattr(d.source, 'value', d.source) == 'temp')

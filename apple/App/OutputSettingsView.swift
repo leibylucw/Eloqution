@@ -32,14 +32,13 @@ struct OutputSettingsView: View {
             Section {
                 Picker("Sample rate", selection: $store.settings.sampleRateHertz) {
                     ForEach(ReLoqCatalog.sampleRates) { rate in
-                        Text(rate.hertz % 1000 == 0 ? "\(rate.hertz / 1000) kHz"
-                             : String(format: "%.3g kHz", Double(rate.hertz) / 1000)).tag(rate.hertz)
+                        Text(String(format: "%g kHz", Double(rate.hertz) / 1000)).tag(rate.hertz)
                     }
                 }
                 Toggle("Mellow mode (16 kHz and above)", isOn: $store.settings.mellowMode)
                 Picker("Shorten pauses", selection: $store.settings.pauseMode) {
                     Text("Never").tag(0)
-                    Text("At the end").tag(1)
+                    Text("Only at text end").tag(1)
                     Text("Always").tag(2)
                     Text("Custom").tag(3)
                 }
@@ -52,6 +51,9 @@ struct OutputSettingsView: View {
                     ForEach(labels.indices, id: \.self) { i in
                         IntegerField(title: labels[i] + " (ms)", value: pauseValue(i),
                                      range: 0...5000)
+                    }
+                    Button("Reset pause durations to defaults") {
+                        store.settings.pauseMilliseconds = ReLoqSettings.defaultPauses
                     }
                 }
             } header: {
@@ -70,11 +72,15 @@ struct OutputSettingsView: View {
                     Stepper("Read individual digits from \(store.settings.digitThreshold) digits",
                             value: $store.settings.digitThreshold, in: 1...20)
                 }
-                Toggle("Abbreviation dictionary", isOn: $store.settings.abbreviations)
+                Toggle("Use abbreviation dictionary", isOn: $store.settings.abbreviations)
                 Toggle("Phrase prediction", isOn: $store.settings.phrasePrediction)
-                Toggle("Native question melody", isOn: $store.settings.originalQuestions)
-                Toggle("Split compound words", isOn: $store.settings.wordSegmentation)
-                Toggle("Split CamelCase words", isOn: $store.settings.camelCase)
+                Toggle("Use original question intonation", isOn: $store.settings.originalQuestions)
+                Toggle("Split unfamiliar English words", isOn: $store.settings.wordSegmentation)
+                Toggle("Split camel-case words (all languages)", isOn: $store.settings.camelCase)
+                if store.settings.camelCase {
+                    Toggle("Give dictionaries priority over camel case",
+                           isOn: $store.settings.camelDictionaryPriority)
+                }
                 Toggle("Process ECI tags", isOn: $store.settings.processTags)
                 Toggle("Ignore SSML tags in text", isOn: $store.settings.ignoreSSML)
                 Toggle("Summarize repeated symbols", isOn: $store.settings.smartSymbols)

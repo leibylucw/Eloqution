@@ -31,7 +31,7 @@ struct VoicePackageView: View {
     var body: some View {
         Form {
             Section("Use your settings without an App Group") {
-                Text("Choose the original unsigned ReLoq IPA from this release in Files. Save a new copy, then sign and install that copy with its ReLoqVoices extension.")
+                Text("Choose the original unsigned Eloqution IPA from this release in Files. Save a new copy, then sign and install that copy with its EloqutionVoices extension.")
                 Text("The copy contains your current voice settings. Keep it private. Later changes require a new copy and installation. Live shared settings take priority when available.")
                 Button("Choose original unsigned IPA") { choosing = true }
                 if !status.isEmpty { Text(status) }
@@ -50,11 +50,11 @@ struct VoicePackageView: View {
                 document = VoicePackageDocument(try ReLoqVoicePackage.personalized(input, settings: store.settings))
                 saving = true
             } catch {
-                report("Choose a fresh unsigned ReLoq IPA from this release. Signed or previously customized copies cannot be used.")
+                report("Choose a fresh unsigned Eloqution IPA from this release. Signed or previously customized copies cannot be used.")
             }
         }
         .fileExporter(isPresented: $saving, document: document, contentType: VoicePackageDocument.type,
-                      defaultFilename: "ReLoq-my-settings.ipa") { result in
+                      defaultFilename: "Eloqution-my-settings.ipa") { result in
             document = nil
             switch result {
             case .success: report("Copy saved. Sign and install the new IPA with its voice extension.")

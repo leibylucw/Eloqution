@@ -42,12 +42,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             import nvwave
             import speech
             import synthDriverHandler
-            import synthDrivers.reloqC as reloq
+            import synthDrivers.eloqution as reloq
             self.speech = speech
             nvwave.WavePlayer = self.player
             reloq.SynthDriver._make_player = staticmethod(self.player)
             speech.cancelSpeech()
-            if not synthDriverHandler.setSynth('reloqC'):
+            if not synthDriverHandler.setSynth('eloqution'):
                 raise RuntimeError('could not select ReLoq C')
             synth = synthDriverHandler.getSynth()
             # Arrange the same non-default saved mask as an existing profile.

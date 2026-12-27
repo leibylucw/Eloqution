@@ -1,4 +1,4 @@
-// Swift wrapper around the ReLoq C ECI core.
+// Swift wrapper around the Eloqution ECI core.
 //
 // A ReLoqEngine is not thread-safe: create and use it on one serial queue.
 // Cancellation and requestGeneration are safe across queues.
@@ -41,6 +41,8 @@ private enum ECI {
     static let acousticClock: Int32 = 0x101b
     static let wordSegmentation: Int32 = 0x101c
     static let camelCase: Int32 = 0x101d
+    static let camelIgnoreDictionary: Int32 = 0x101f
+    static let volumeGain: Int32 = 0x103c
     static let pitchDeclination: Int32 = 0x1036
     static let realWorldUnits: Int32 = 8
     static let nativeWpm: Int32 = 0x1017
@@ -123,16 +125,7 @@ final class ReLoqEngine {
         guard let handle = handle(for: language) else { return false }
         refreshDictionaries(handle, language.dialect)
         configure(handle, language: language, settings: settings)
-        var limiter = settings.volumeGainDb > 0
-            ? ReLoqVolumeGain(decibels: settings.volumeGainDb, sampleRate: sampleRate.hertz) : nil
-        if limiter != nil {
-            self.output = { pcm in
-                let boosted = limiter!.process(pcm)
-                boosted.withUnsafeBufferPointer { output($0) }
-            }
-        } else {
-            self.output = output
-        }
+        self.output = output
         defer { self.output = nil }
         let voice = settings.voice(preset)
 
@@ -173,10 +166,6 @@ final class ReLoqEngine {
         }
         if !ok {
             _ = eciClearInput(handle)
-        }
-        if ok, !isCancelled, limiter != nil {
-            let tail = limiter!.finish()
-            tail.withUnsafeBufferPointer { output($0) }
         }
         return ok && !isCancelled
     }
@@ -259,6 +248,8 @@ final class ReLoqEngine {
         _ = eciSetParam(handle, ECI.acousticClock, settings.usesOriginalClock(language) ? 1 : 0)
         _ = eciSetParam(handle, ECI.wordSegmentation, settings.wordSegmentation ? 1 : 0)
         _ = eciSetParam(handle, ECI.camelCase, settings.camelCase ? 1 : 0)
+        _ = eciSetParam(handle, ECI.camelIgnoreDictionary, settings.camelDictionaryPriority ? 0 : 1)
+        _ = eciSetParam(handle, ECI.volumeGain, Int32(settings.volumeGainDb))
         _ = eciSetParam(handle, ECI.pitchDeclination, Int32(settings.pitchDeclination))
     }
 

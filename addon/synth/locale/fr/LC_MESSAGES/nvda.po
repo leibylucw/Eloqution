@@ -1,7 +1,7 @@
-# Translations reuse ReLoq C platform UI wording and standard locale names.
+# Translations reuse Eloqution platform UI wording and standard locale names.
 # Current messages are translated; native-speaker review is still needed.
 msgid ""
-msgstr "Project-Id-Version: ReLoq C 1.4.1\nLanguage: fr\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: Eloqution 1.4.1\nLanguage: fr\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
 msgid "&Add file…"
 msgstr "&Ajouter…"
@@ -195,18 +195,18 @@ msgstr "Modifier le dictionnaire NVDA…"
 msgid "Eloquence"
 msgstr "Eloquence"
 
-msgid "ReLoq C"
-msgstr "ReLoq C"
+msgid "Eloqution"
+msgstr "Eloqution"
 
 #, python-format
-msgid "ReLoq C version %s is available. Download and install it?"
-msgstr "La version %s d’ReLoq C est disponible. La télécharger et l’installer ?"
+msgid "Eloqution version %s is available. Download and install it?"
+msgstr "La version %s d’Eloqution est disponible. La télécharger et l’installer ?"
 
-msgid "ReLoq C: Persian and Pinglish test"
-msgstr "ReLoq C : test du persan et du pinglish"
+msgid "Eloqution: Persian and Pinglish test"
+msgstr "Eloqution : test du persan et du pinglish"
 
-msgid "ReLoq C: fifteen language variants"
-msgstr "ReLoq C : quinze variantes linguistiques"
+msgid "Eloqution: fifteen language variants"
+msgstr "Eloqution : quinze variantes linguistiques"
 
 msgid "Eloquence files are saved with OK or Apply. NVDA imports and edits take effect immediately."
 msgstr "Les fichiers Eloquence sont enregistrés avec OK ou Appliquer. Les importations et modifications NVDA prennent effet immédiatement."
@@ -412,8 +412,8 @@ msgstr "Supprimer cette copie importée ? Le dictionnaire d’origine sera conse
 msgid "Rou&ghness"
 msgstr "&Raucité "
 
-msgid "Select ReLoq C as the synthesizer first."
-msgstr "Sélectionnez d’abord ReLoq C comme synthétiseur."
+msgid "Select Eloqution as the synthesizer first."
+msgstr "Sélectionnez d’abord Eloqution comme synthétiseur."
 
 msgid "Shorten pa&uses"
 msgstr "Raccourcir les &pauses :"
@@ -588,3 +588,30 @@ msgstr "Rétablir les durées de pause par défaut"
 
 msgid "Pause durations reset. Choose Apply or OK to save."
 msgstr "Durées des pauses rétablies. Choisissez Appliquer ou OK pour enregistrer."
+
+msgid "Volume gain"
+msgstr "Gain de volume"
+
+msgid "Voice model"
+msgstr "Modèle de voix"
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Male"
+msgstr "Masculin"
+
+msgid "Female"
+msgstr "Féminin"
+
+msgid "Use a fixed E&CI speed"
+msgstr "Utiliser une vitesse E&CI fixe"
+
+msgid "ECI speed (0–250):"
+msgstr "Vitesse ECI (0–250) :"
+
+msgid "Fixed ECI speed off; using the normal rate scale."
+msgstr "Vitesse ECI fixe désactivée ; l’échelle de vitesse normale est utilisée."
+
+msgid "%s (build %s)"
+msgstr "%s (build %s)"

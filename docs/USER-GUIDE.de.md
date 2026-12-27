@@ -1,6 +1,20 @@
-# ReLoq C – Bedienungsanleitung
+# Eloqution – Bedienungsanleitung
 
-## Version 2.7.0
+Eloqution ist eine veränderte Fassung von ReLoq C von Karl Eick und Mitwirkenden und wird getrennt davon entwickelt. Es steht in keiner Verbindung zu ihnen oder zu den Herstellern von Eloquence. Eloqution gibt es für NVDA, Linda, iPhone, iPad und Mac. Die unten beschriebenen Fassungen für Windows SAPI5, Speech Dispatcher und Android heißen weiterhin ReLoq C.
+
+## Version 1.0.0
+
+Eloqution hat eine eigene Kennung und lässt sich neben ReLoq C installieren. Keines ersetzt das andere. Wähle nach der Installation Stimme und Einstellungen neu. In der iPhone-App kannst du eine aus ReLoq C exportierte Einstellungsdatei importieren.
+
+Das NVDA-Add-on und die App für iOS und Mac haben jetzt eine gemeinsame Versions- und Buildnummer, dieselben Spracheinstellungen und dieselben Vorgaben. Beide zeigen Version und Build an.
+
+In NVDA hebt „Lautstärkeverstärkung“ die Ausgabe um bis zu 12 dB an, ohne zu übersteuern. „Stimmmodell“ wechselt zwischen männlich und weiblich. Beide findest du in den Spracheinstellungen. Unter „Eloqution“ legt „Feste ECI-Geschwindigkeit verwenden“ ein genaues Tempo von 0 bis 250 fest. Änderst du NVDAs Geschwindigkeit oder die Geschwindigkeitsverstärkung, schaltet sich die feste Geschwindigkeit mit einer Ansage aus.
+
+Eine Sprechgeschwindigkeit klingt jetzt überall gleich. NVDA verwendet immer Eloqutions universelle Skala von 0 bis 100, die App jetzt standardmäßig auch. Stelle auf jedem Gerät denselben Prozentwert und dieselbe Geschwindigkeitsverstärkung ein. Die App beginnt außerdem wie NVDA mit einer Abtastrate von 11,025 kHz.
+
+Das Add-on sucht Updates jetzt in den Veröffentlichungen von leibylucw/Eloqution.
+
+## ReLoq C 2.7.0
 
 Unter „Pausen verkürzen“ kannst du jetzt „Benutzerdefiniert“ wählen. Die zehn Pausenlängen beginnen mit den Werten von „Nie“. Sie passen sich dem Sprechtempo an. In NVDA und Linda findest du die Einstellung in der Kategorie „ReLoq C“. Änderungen und das Zurücksetzen hörst du bei der nächsten Ansage.
 
@@ -8,27 +22,27 @@ Mit „Emojis vorlesen“ kannst du die Ansage von Emojis abschalten. Beim Beweg
 
 Im US-Englischen liest ReLoq eingeklammerte Telefonvorwahlen auch am Zeilenanfang ziffernweise. Unter Android wurde ein Fehler behoben, durch den die Sprachausgabe verstummen konnte. Android, iOS und iPadOS verwenden eine angepasste Tonhöhenskalierung für Rückmeldungen des Screenreaders.
 
-## Version 2.6.2
+## ReLoq C 2.6.2
 
 Zahlenlesung bietet Wert, Ziffern und Automatisch. Bei Ziffern lässt sich die Mindestlänge von 1 bis 20 Stellen wählen. Der Vorgabewert ist 5. So bleibt 2026 eine Zahl, während 12345 als eins zwei drei vier fünf gesprochen wird. Automatisch erkennt Hinweise wie „Bestellnummer“ oder „Telefonnummer“. Beträge, Dezimalzahlen, Uhrzeiten und Datumsangaben behalten ihre normale Lesung. Auf Android bleibt die bisherige Auswahl erhalten, auf den anderen Plattformen ist Wert voreingestellt. Nur Ziffern, die den Synthesizer erreichen, lassen sich umstellen.
 
-## Version 2.6.1
+## ReLoq C 2.6.1
 
 In NVDA und Linda findest du „Wiederholte Symbole zusammenfassen“ und „Wiederholte Emojis zusammenfassen“ in den Sprachausgabeeinstellungen. Unter SAPI5 stehen sie in den Stimmeinstellungen, in der Apple-App unter „Output and reading“. Beide Optionen sind zunächst ausgeschaltet. NVDAs und Lindas eigene Symbolverarbeitung hat Vorrang. ReLoq fasst nur die Zeichen zusammen, die es noch als Zeichen erhält. Beim Speech Dispatcher schaltest du sie mit SmartSymbols 1 und SmartEmoji 1 in reloq.conf ein. ReLoq kann nur Zeichen zählen, die es tatsächlich erhält.
 
 Für VoiceOver öffne nach dem Update einmal die ReLoq-App. Die Systemstimme liest für jede neue Ausgabe die gemeinsamen Einstellungen einschließlich Kopfgröße, Behauchtheit, Pausen und Abtastrate. App und Stimmerweiterung müssen beim Signieren Zugriff auf dieselbe App-Gruppe erhalten.
 
-## Version 2.6.0
+## ReLoq C 2.6.0
 
 Alle acht Stimmen sprechen jetzt auch Zentralkatalanisch. Der Sprachcode ist ca-ES. Eigene Aussprachewörterbücher verwenden das Kürzel CAT.
 
-## Version 2.5.0
+## ReLoq C 2.5.0
 
 Im amerikanischen und britischen Englisch fügt das schließende einfache Anführungszeichen nach einem Wort auf s keine zusätzliche Silbe mehr an. Die Besitzformen „Charles’ car“ und „Charles’s car“ bleiben erhalten. Im lateinamerikanischen Spanisch heißen V und W wieder „uve“ und „doble uve“.
 
 ReLoq C ist auch als Systemstimme für iPhone, iPad und Mac verfügbar. Unter „Pronunciation dictionaries“ lassen sich in der Apple-App Gemeinschaftswörterbücher auswählen und aktualisieren sowie eigene ECI-Wörterbücher importieren. Die App und ihre Spracherweiterung benötigen Zugriff auf dieselbe App-Gruppe.
 
-## Version 2.4.1
+## ReLoq C 2.4.1
 
 Abkürzungen werden stärker im Zusammenhang behandelt. Beispielsweise wird „TX“ in „TX card“ buchstabiert, während Namen von US-Bundesstaaten in Adressen wie „Boston, MA“ weiterhin ausgeschrieben werden. „approx. 4“ wird bei aktiviertem Abkürzungswörterbuch ausgeschrieben. Die Regeln greifen auch innerhalb von Anführungszeichen. Das unbetonte er am Ende von „Orchester“ klingt nun wie in „Fenster“.
 
@@ -36,57 +50,57 @@ Wenn ein Add-on-Update gefunden wird, zeigen NVDA und Linda einen Dialog mit dem
 
 Auch SAPI5 und Android zeigen bei Updateangeboten den Änderungsverlauf. Auf Android öffnet ein ausgewählter Updatehinweis den Dialog; die APK wird im Browser heruntergeladen.
 
-## Version 2.4.0
+## ReLoq C 2.4.0
 
 Das Wörterbuch lädt schneller. Große Zahlen können in allen unterstützten Sprachen bis zu 19 Stellen als Zahlwert gesprochen werden, wenn sie als Zahl erkannt werden. Die deutsche Zahlenregel greift auch in Zusammensetzungen wie „x64-Zweig“. Für Linux und Linda stehen zusätzlich ARM64-Pakete bereit.
 
 Unter Android lässt sich die Ausgabe mit einem dynamischen Limiter in Schritten bis +12 dB verstärken. Bei der Ziffernlesung ist die Grenze zwischen 1 und 20 Stellen einstellbar; voreingestellt sind 5 Stellen. Wiederholte Symbole und Emojis können getrennt zusammengefasst werden. Die Einstellungen können exportiert und importiert werden; persönliche Wörterbuchdateien sind nicht Teil der Sicherung.
 
-## Version 2.3.2
+## ReLoq C 2.3.2
 
 Im Englischen wird „project“ in Wendungen wie „unsaved project“ als Hauptwort betont. Im Deutschen wurde der Vokalbeginn in „eins von zwei“ korrigiert; der S-F-Übergang in Wörtern wie „Kombinationsfeld“ bleibt erhalten.
 
-## Version 2.3.1
+## ReLoq C 2.3.1
 
 Bei der Einstellung **Nur am Textende** bleiben Satzpausen beim fortlaufenden Lesen erhalten, solange weiterer Text folgt. Auch Pausen vor einem Sprachwechsel innerhalb derselben Ausgabe bleiben erhalten. Das Linux-Modul für Speech Dispatcher kann Wörterbücher aktualisieren und lädt sie danach bei der nächsten Ausgabe neu.
 
-## Version 2.3.0
+## ReLoq C 2.3.0
 
 Der neue gemeinsame Schieber **Tonhöhenabsenkung (%)** legt die maximale satzweite Absenkung fest. 100 erhält die ursprüngliche Absenkung, 4 entspricht der bisherigen deutschen Einstellung und 0 verhindert die satzweite Absenkung. Bei Chinesisch und Japanisch hat der Schieber keine Wirkung. Die Einstellung bleibt für andere Sprachen gespeichert. Der englische k-Laut nach s und die englischen Silbengrenzen entsprechen wieder Version 2.1.3.
 
-## Version 2.2.1
+## ReLoq C 2.2.1
 
 Die ursprüngliche Tonhöhenabsenkung ist wieder voreingestellt. **Tonhöhenabsenkung verringern** schaltet die gleichmäßigere Tonhöhenführung aus 2.2.0 ein. Im amerikanischen Englisch wird der „oi“-Laut nicht mehr unbeabsichtigt abgesenkt.
 
-## Version 2.2.0
+## ReLoq C 2.2.0
 
 Zusammenhängende Sprache behält in den unterstützten westlichen Sprachen eine gleichmäßigere Tonhöhe. Niedrige Kopfgrößen gehen sanfter ineinander über, auch bei 8 kHz. Im Englischen klingen s und z vor r sowie k nach s deutlicher. Im amerikanischen Englisch ist der Pegel von aw vor r oder j ausgeglichener; das r-gefärbte or behält seinen bisherigen Klang. Ausdrückliche englische Lautsilben werden berücksichtigt. In NVDA wird ein von Earcons and Speech Rules ergänztes Leerzeichen nicht mehr ungewollt angesagt. Nach erfolgreichen ReLoq-Add-on-Updates bieten NVDA und Linda einen Neustart an.
 
-## Version 2.1.3
+## ReLoq C 2.1.3
 
 Die Wortzerlegung bei deutschen Zusammensetzungen wie „Schieberegler“ und „Leserichtung“ wurde korrigiert. „Wächst“ und verwandte Gewächs-Formen werden mit k gesprochen; „ihr wachst“ und „du wachst“ werden im direkten Satzkontext auch in Anführungszeichen und Klammern unterschieden. „Wachst ihr?“ erhält den k-Laut auch bei angesagtem Fragezeichen. In griechischer Sprachausgabe folgen englische Sätze besser der Betonung des US-Analysators; Zeichennamen werden auch bei fehlerhafter Lautschrift wie gewöhnlicher griechischer Text ausgesprochen. Das englische Fragezeichen `?` und das griechische Fragezeichen `;` erhalten unterschiedliche Zeichenansagen. Das griechische Fragezeichen löst eine Fragemelodie aus.
 
-## Version 2.1.2
+## ReLoq C 2.1.2
 
 Der Klang von „sch“ vor „r“ nach „t“ wurde im amerikanischen und britischen Englisch verbessert. Im amerikanischen Englisch klingt außerdem der Schwa-Übergang in Wendungen wie „Iowa awaits“ natürlicher.
 
-## Version 2.1.1
+## ReLoq C 2.1.1
 
 Ausdrückliche Tonhöhenwechsel können mit dem ECI-Tag `vfg` über eine einstellbare Zeit gleiten. Englische Camel-Case-Wörter werden besser betont; bei aktivierter Zerlegung lässt sich der Vorrang von Wörterbucheinträgen wählen. Deutsche Main-Wörterbucheinträge werden innerhalb typografischer Anführungszeichen erkannt.
 
-## Version 2.1.0
+## ReLoq C 2.1.0
 
 Die chinesische Sprachmelodie bleibt beim Verkürzen von Pausen erhalten. Großgeschriebene Wörter in Buchstaben-Zahlen-Kombinationen wie `RICHEDIT50W` behalten ihre übliche Aussprache.
 
-## Version 2.0.0
+## ReLoq C 2.0.0
 
 Aragonesisch ist jetzt als Sprache verfügbar. Großgeschriebene Wörter vor Zahlen, Währungsbeträge mit großem B und Ziffern nach Stimmänderungen werden zuverlässiger verarbeitet. Die Oberfläche und die Eloquence-Kategorie sind in weiteren Sprachen verfügbar.
 
-## Version 1.4.1
+## ReLoq C 1.4.1
 
 Camel-Case-Wörter und Mehrzahlformen von Akronymen werden zuverlässiger behandelt; Aussprachewörterbücher behalten Vorrang. Bei automatischen Wörterbuchaktualisierungen sagt NVDA das Ergebnis an, statt einen Dialog zu öffnen. Manuell gestartete Aktualisierungen zeigen weiterhin einen Dialog.
 
-## Version 1.4.0
+## ReLoq C 1.4.0
 
 Die Zahlen 12 und 19 verwenden auf Brasilianisch-Portugiesisch auch in größeren Zahlen die üblichen Vokale. ECI-Betonungsbefehle verwenden dieselbe Sprachmelodie wie der entsprechende Reglerwert.
 
@@ -96,31 +110,31 @@ Die getrennte Option **Camel-Case-Wörter zerlegen (alle Sprachen)** setzt Wortg
 
 Unter „Eigene Wörterbücher“ verwaltest du NVDA-Sprachwörterbücher und Eloquence-Aussprachewörterbücher gemeinsam. Mit „Datei hinzufügen“ wird das Format vorgeschlagen; bestätige oder ändere es und wähle die Sprache. Für NVDA-Dateien wählst du zusätzlich eine Stimme oder alle Stimmen, für Eloquence-Dateien den Wörterbuchtyp. Reguläre Ausdrücke, Groß-/Kleinschreibung und Kommentare der NVDA-Dateien bleiben erhalten. Eine importierte NVDA-Kopie lässt sich bearbeiten oder entfernen; die Originaldatei bleibt unverändert. NVDA-Importe und Bearbeitungen gelten sofort, Eloquence-Dateien werden mit OK oder Übernehmen gespeichert. Zuvor versehentlich als Eloquence-Dateien ausgewählte NVDA-Wörterbücher werden beim Start passend übernommen.
 
-## Version 1.2.2
+## ReLoq C 1.2.2
 
 Die Grundtonhöhe lässt sich optional exakt in Hertz einstellen. Bei Deutsch wird das finale A auch vor Komma, Doppelpunkt und weiteren Pausen verwendet. Bei einer Neuinstallation in NVDA entspricht die Standardtonhöhe 65 der voreingestellten Stimme Reed.
 
-## Version 1.2.1
+## ReLoq C 1.2.1
 
 Der weiche Modus wurde klanglich verfeinert: Er dämpft die stimmhaften Anteile breiter, verzichtet auf zusätzliche Richness und reduziert die Behauchung bei stimmhaften Lauten.
 
-## Version 1.2.0
+## ReLoq C 1.2.0
 
 Die griechische Aussprache und Satzmelodie wurden verbessert. Die erste Sprachausgabe wartet auf die ausgewählten Wörterbücher, Lautstärke und SAPI-Reaktion wurden verbessert und ein Punkt nach einem einzelnen Buchstaben kann einen englischen Satz beenden. Der weiche Modus und die ursprüngliche Frageintonation sind als Optionen verfügbar.
 
-## Version 1.1.3
+## ReLoq C 1.1.3
 
 Ein Absturz bei bestimmten langen Texten wurde behoben. HTTPS-Adressen nutzen die HTTP-Verarbeitung. Die Aussprache englischer Wörter in der griechischen Stimme wurde verbessert.
 
-## Version 1.1.2
+## ReLoq C 1.1.2
 
 Ein abgesetzter Bindestrich vor einer Zahl wird als Pause gelesen. Chinesisch und Englisch wechseln flüssiger, die chinesische Betonung bleibt erhalten und deutsche Zahlwortkorrekturen gelten auch bei Tausendern.
 
-## Version 1.1.1
+## ReLoq C 1.1.1
 
 Der Sprachkern berücksichtigt Gedankenstriche in den getesteten europäischen Sprachen auch ohne Leerzeichen. Bei der ausdrücklichen Zeichenlesung wird „Unterstrich“ als Nomen betont.
 
-## Version 1.1.0
+## ReLoq C 1.1.0
 
 Der deutsche E-I-Gleitlaut ist auf Öffnung 85, Rücklage 45 und Weichheit 45 abgestimmt. Die deutsche Satz- und Lautplanung verbessert unter anderem Bindestrichwörter, Zahlwörter und Fragemelodie. In englischer Analyse werden bei „recosp“ der vollständige Stamm und bei „tzsche“ der Schlussvokal erhalten.
 
@@ -128,18 +142,18 @@ Der deutsche E-I-Gleitlaut ist auf Öffnung 85, Rücklage 45 und Weichheit 45 ab
 
 Englische Uhrzeiten wie `13:28:25` behalten die normale Stunden-/Minutenlesung und ergänzen „and twenty five seconds“. Bei einer Sekunde steht der Singular; Sekundenbruchteile bleiben in der gewöhnlichen Zahlenlesung. Dies gilt für US- und britisches Englisch im nativen Kern, auch für NVDA und andere ECI-Programme. Quellindizes bleiben ihren ursprünglichen Textpositionen zugeordnet.
 
-Das NVDA-Add-on des Projekts [ReLoq C](https://github.com/hozosch/Reloq-C) entwickelt den Eloquence-Klang mit gezielten Aussprachekorrekturen, Unicode-Unterstützung und zusätzlichen Klangmöglichkeiten weiter. NVDA ist die erste Anbindung und dient derzeit zum Prüfen der Sprachausgabe. Derselbe Kern ist auch für Android mit ARM64 oder x86-64 und für Windows SAPI5 verfügbar.
+Das NVDA-Add-on des Projekts [Eloqution](https://github.com/leibylucw/Eloqution) entwickelt den Eloquence-Klang mit gezielten Aussprachekorrekturen, Unicode-Unterstützung und zusätzlichen Klangmöglichkeiten weiter. NVDA ist die erste Anbindung und dient derzeit zum Prüfen der Sprachausgabe. Derselbe Kern ist auch für Android mit ARM64 oder x86-64 und für Windows SAPI5 verfügbar.
 
 ## Installieren und auswählen
 
 Benötigt wird NVDA ab 2026.1 mit einem 64-Bit-Prozess. Das Paket enthält eine Windows-x64-DLL.
 
-1. Lade eine `.nvda-addon`-Datei aus den [Releases](https://github.com/hozosch/Reloq-C/releases), sobald dort ein Paket angeboten wird.
+1. Lade eine `.nvda-addon`-Datei aus den [Releases](https://github.com/leibylucw/Eloqution/releases), sobald dort ein Paket angeboten wird.
 2. Öffne die Datei mit NVDA, bestätige die Installation und starte NVDA neu.
-3. Drücke **NVDA+Strg+S**, wähle **ReLoq C** und bestätige.
+3. Drücke **NVDA+Strg+S**, wähle **Eloqution** und bestätige.
 4. Wähle in den NVDA-Einstellungen unter **Sprachausgabe** die gewünschte Sprache und Stimme.
 
-Beim ersten Start übernimmt ReLoq C die NVDA-Sprache, sofern sie
+Beim ersten Start übernimmt Eloqution die NVDA-Sprache, sofern sie
 unterstützt wird. Eine gespeicherte Sprachwahl hat Vorrang.
 
 Die ZIP-Datei des Repository-Quellcodes ist kein installierbares Add-on. Weitere Bedienungshinweise bietet das [NVDA-Benutzerhandbuch](https://download.nvaccess.org/documentation/de/userGuide.html).
@@ -181,13 +195,13 @@ Die folgenden Optionen befinden sich in den Sprachausgaben-Einstellungen:
 
 **Pausen verkürzen** bietet **Nie**, **Nur am Textende**, **Immer** und **Benutzerdefiniert**. Der Sprachkern entscheidet weiterhin, wo er eine Pause macht. So entsteht beispielsweise beim Komma in „3,14“ keine zusätzliche Pause. Die von NVDA angeforderte Wartezeit vor einer Zeichenbeschreibung und ausdrückliche ECI-Pausen bleiben erhalten.
 
-In NVDA und Linda öffnest du die Einstellungen und wählst in der Kategorie **ReLoq C** unter **Pausen verkürzen** den Eintrag **Benutzerdefiniert**. Mit Tab erreichst du die zehn Zahlenfelder. Gib einen Wert direkt ein oder ändere ihn mit Pfeil nach oben oder unten um jeweils eine Millisekunde. Nach dem letzten Feld findest du die Schaltfläche **Pausen auf Standard zurücksetzen**. Damit stellst du für alle zehn Felder die Grundwerte der gewählten Sprache wieder her. Geänderte und zurückgesetzte Werte wirken schon bei der nächsten Ansage. Der Modus bleibt **Benutzerdefiniert**. Mit **Übernehmen** oder **OK** speicherst du die Änderungen. **Abbrechen** verwirft noch nicht gespeicherte Änderungen.
+In NVDA und Linda öffnest du die Einstellungen und wählst in der Kategorie **Eloqution** unter **Pausen verkürzen** den Eintrag **Benutzerdefiniert**. Mit Tab erreichst du die zehn Zahlenfelder. Gib einen Wert direkt ein oder ändere ihn mit Pfeil nach oben oder unten um jeweils eine Millisekunde. Nach dem letzten Feld findest du die Schaltfläche **Pausen auf Standard zurücksetzen**. Damit stellst du für alle zehn Felder die Grundwerte der gewählten Sprache wieder her. Geänderte und zurückgesetzte Werte wirken schon bei der nächsten Ansage. Der Modus bleibt **Benutzerdefiniert**. Mit **Übernehmen** oder **OK** speicherst du die Änderungen. **Abbrechen** verwirft noch nicht gespeicherte Änderungen.
 
 Beim ersten Öffnen stehen in den Feldern die Grundwerte von **Nie** für die gewählte Sprache. Für Deutsch sind das 400 ms für Punkt, Doppelpunkt, Ausrufezeichen, Fragezeichen und sonstige Pausen, 250 ms für das Semikolon und 150 ms für Komma, beide runden Klammern und Gedankenstrich. Zu **Sonstige Pausen** zählt auch das Textende ohne Satzzeichen. Unveränderte Felder behalten die ursprüngliche Dauer im jeweiligen Satz. Das gilt auch, wenn du den Grundwert wieder einträgst.
 
 Gültig sind ganze Zahlen von 0 bis 5000 Millisekunden. Die Werte beziehen sich auf Eloquences Standardtempo **ECI 50**. Die Pausen werden beim schnelleren Lesen kürzer und beim langsameren Lesen länger. 200 im Feld **Komma** ergibt bei ECI 50 eine Pause von 200 ms. Bei NVDA-Geschwindigkeit 50 ohne Beschleunigung (ECI 95) sind es 82 ms. Stille direkt am Rand der Pause zählt mit. 0 ms lässt den letzten Laut vollständig ausklingen. Deine Eingaben bleiben beim Wechsel des Pausenmodus erhalten.
 
-**Emojis vorlesen** ist zunächst eingeschaltet. Schaltest du es aus, überspringt ReLoq auch wiederholte Emojis. Hat der Screenreader ein Emoji bereits in Wörter umgewandelt, liest ReLoq diese Wörter wie gewöhnlichen Text vor.
+**Emojis vorlesen** ist zunächst eingeschaltet. Schaltest du es aus, überspringt Eloqution auch wiederholte Emojis. Hat der Screenreader ein Emoji bereits in Wörter umgewandelt, liest Eloqution diese Wörter wie gewöhnlichen Text vor.
 
 Wenn Android, iOS oder iPadOS die Tonhöhe steuert, gelten für Reed bei ECI 65 folgende Werte. Eine stärkere Absenkung auf 80 % ergibt ECI 58, die leichte Absenkung auf 95 % bei Links ergibt ECI 60. Normale Ansagen bleiben bei ECI 65. Eine Anhebung auf 120 % ergibt ECI 78, etwa wenn TalkBack das Löschen eines Zeichens meldet. Der Screenreader bestimmt, welche Anhebung oder Absenkung er anfordert.
 
@@ -197,13 +211,15 @@ Wenn Android, iOS oder iPadOS die Tonhöhe steuert, gelten für Reed bei ECI 65 
 
 **Weicher Modus** senkt ab 16 kHz die Präsenz stimmhafter Anteile bei etwa 3 bis 4 kHz und lässt ab 22 kHz die zusätzliche Richness weg. Er reduziert außerdem die Behauchung stimmhafter Laute und ist zunächst ausgeschaltet.
 
-Unter **NVDA-Einstellungen → ReLoq C → Genaue Grundtonhöhe** kann die Grundtonhöhe zusätzlich als ganze Zahl in Hertz angegeben werden. Aktiviere dazu **Grundtonhöhe in Hertz verwenden**, gib den Wert ein und wähle **OK** oder **Übernehmen**. Die normale NVDA-Stimmhöhe behält ihre ECI-Skala von 0 bis 100. Wird dieser Regler verändert, schaltet Eloquence mit einer Ansage zurück auf die ECI-Skala; der Hertz-Wert bleibt für eine spätere erneute Aktivierung gespeichert. Stimmen- und Sprachwechsel behalten die aktivierte Hertz-Vorgabe bei. Bei Betonung 0 lässt sich die Grundtonhöhe gut überprüfen; Tonsprachen können weiterhin sprachliche Tonverläufe verwenden.
+Unter **NVDA-Einstellungen → Eloqution → Genaue Grundtonhöhe** kann die Grundtonhöhe zusätzlich als ganze Zahl in Hertz angegeben werden. Aktiviere dazu **Grundtonhöhe in Hertz verwenden**, gib den Wert ein und wähle **OK** oder **Übernehmen**. Die normale NVDA-Stimmhöhe behält ihre ECI-Skala von 0 bis 100. Wird dieser Regler verändert, schaltet Eloquence mit einer Ansage zurück auf die ECI-Skala; der Hertz-Wert bleibt für eine spätere erneute Aktivierung gespeichert. Stimmen- und Sprachwechsel behalten die aktivierte Hertz-Vorgabe bei. Bei Betonung 0 lässt sich die Grundtonhöhe gut überprüfen; Tonsprachen können weiterhin sprachliche Tonverläufe verwenden.
 
-Unter **NVDA-Einstellungen → ReLoq C → Genaue Sprechgeschwindigkeit** kann die Geschwindigkeit alternativ als ganze Zahl von 1 bis 6000 Wörtern pro Minute eingegeben werden. Die normale NVDA-Geschwindigkeit bleibt als eigener Wert erhalten. Wird der normale Regler oder die Geschwindigkeitsverstärkung verändert, schaltet Eloquence mit einer Ansage auf die normale Skala zurück; der WPM-Wert bleibt gespeichert. Die tatsächliche Wortzahl hängt von Sprache, Text und Pausen ab.
+Unter **NVDA-Einstellungen → Eloqution → Genaue Sprechgeschwindigkeit** kann die Geschwindigkeit alternativ als ganze Zahl von 1 bis 6000 Wörtern pro Minute eingegeben werden. Die normale NVDA-Geschwindigkeit bleibt als eigener Wert erhalten. Wird der normale Regler oder die Geschwindigkeitsverstärkung verändert, schaltet Eloquence mit einer Ansage auf die normale Skala zurück; der WPM-Wert bleibt gespeichert. Die tatsächliche Wortzahl hängt von Sprache, Text und Pausen ab.
 
-Hertz und WPM ändern die laufende Sprachausgabe bereits im Dialog. **Übernehmen** oder **OK** speichert die aktuellen Werte; **Abbrechen** stellt den zuletzt übernommenen Zustand wieder her.
+An derselben Stelle legt **Feste ECI-Geschwindigkeit verwenden** ein genaues ECI-Tempo von 0 bis 250 fest. Nur eine der beiden genauen Geschwindigkeiten kann aktiv sein. NVDAs Geschwindigkeitsregler oder die Geschwindigkeitsverstärkung schaltet sie ebenso aus.
 
-Unter **NVDA-Einstellungen → ReLoq C → Equalizer** kann die Klangfarbe optional mit Tiefen, Mitten und Höhen von jeweils -12 bis +12 dB verändert werden. Die Voreinstellungen „Ausgewogen“, „Warm“, „Hell“ und „Sanft“ dienen als Ausgangspunkt. Sobald ein Band geändert wird, entsteht eine benutzerdefinierte Einstellung, die auch beim Wechsel zu einer Voreinstellung erhalten bleibt. Die Änderungen sind sofort hörbar und folgen ebenfalls Übernehmen, OK und Abbrechen. Der Equalizer ist zunächst ausgeschaltet; ausgeschaltet bleibt die Ausgabe unverändert. „Ausgewogen“ setzt die drei einfachen Bereiche auf null, lässt aber erweiterte Filter aktiv. Unter „Erweiterte Filter“ lassen sich fünf Filter einzeln aktivieren und mit Frequenz (1–24000 Hz), Verstärkung (-12 bis +12 dB) und Bandbreite (10–400 Prozent einer Oktave) einstellen. 100 Prozent entspricht einer Oktave. Frequenzen ab der halben Abtastrate sind ohne Wirkung, bleiben aber gespeichert. Der Pegel wird nur begrenzt, wenn das bearbeitete Signal sonst übersteuern würde.
+Hertz, WPM und ECI-Geschwindigkeit ändern die laufende Sprachausgabe bereits im Dialog. **Übernehmen** oder **OK** speichert die aktuellen Werte; **Abbrechen** stellt den zuletzt übernommenen Zustand wieder her.
+
+Unter **NVDA-Einstellungen → Eloqution → Equalizer** kann die Klangfarbe optional mit Tiefen, Mitten und Höhen von jeweils -12 bis +12 dB verändert werden. Die Voreinstellungen „Ausgewogen“, „Warm“, „Hell“ und „Sanft“ dienen als Ausgangspunkt. Sobald ein Band geändert wird, entsteht eine benutzerdefinierte Einstellung, die auch beim Wechsel zu einer Voreinstellung erhalten bleibt. Die Änderungen sind sofort hörbar und folgen ebenfalls Übernehmen, OK und Abbrechen. Der Equalizer ist zunächst ausgeschaltet; ausgeschaltet bleibt die Ausgabe unverändert. „Ausgewogen“ setzt die drei einfachen Bereiche auf null, lässt aber erweiterte Filter aktiv. Unter „Erweiterte Filter“ lassen sich fünf Filter einzeln aktivieren und mit Frequenz (1–24000 Hz), Verstärkung (-12 bis +12 dB) und Bandbreite (10–400 Prozent einer Oktave) einstellen. 100 Prozent entspricht einer Oktave. Frequenzen ab der halben Abtastrate sind ohne Wirkung, bleiben aber gespeichert. Der Pegel wird nur begrenzt, wenn das bearbeitete Signal sonst übersteuern würde.
 
 **ECI-Tags verarbeiten** ist zunächst ausgeschaltet. Eingeschaltet können unterstützte Backtick-Befehle im Text Aussprache, Buchstabierung, Betonung, Stimmparameter, Stimmen und Sprachen steuern. Für gewöhnliches Lesen ist die Option nicht erforderlich. Eigene Aussprachewörterbücher können Ausspracheangaben unabhängig von dieser Einstellung enthalten.
 
@@ -221,11 +237,11 @@ Emoji-Namen werden beim normalen Lesen und bei der Zeichennavigation in der gew�
 
 Auf allen Plattformen kannst du die Zusammenfassung für Zeichen und Emojis getrennt einschalten. Bei einer Ausgabe aus zwei Kommas hörst du „zwei Komma“. Bei „Hallo,, Welt!!!“ bleiben die Pausen und die Satzmelodie erhalten. Die Engine zählt Wiederholungen im Satz nur dort, wo sie das Zeichen als Namen liest. Beim ausdrücklichen Buchstabieren bleibt jedes Zeichen erhalten.
 
-Enthält eine Android-Anfrage lediglich einen Zeilenumbruch, bleibt sie stumm. Das gilt auch bei der Navigation. Ein einzeln übermitteltes Satzzeichen wird weiterhin angesagt. Wenn die automatische Sprachwahl eine längere Ausgabe aufteilt, behandelt ReLoq deren Teile als zusammenhängenden Text.
+Enthält eine Android-Anfrage lediglich einen Zeilenumbruch, bleibt sie stumm. Das gilt auch bei der Navigation. Ein einzeln übermitteltes Satzzeichen wird weiterhin angesagt. Wenn die automatische Sprachwahl eine längere Ausgabe aufteilt, behandelt Eloqution deren Teile als zusammenhängenden Text.
 
 ## Aussprachewörterbücher
 
-Wähle zuerst ReLoq C als aktive Sprachausgabe. Öffne dann **NVDA-Einstellungen → ReLoq C**.
+Wähle zuerst Eloqution als aktive Sprachausgabe. Öffne dann **NVDA-Einstellungen → Eloqution**.
 
 Mit **Gemeinschaftswörterbücher für die Aussprache verwenden** ergänzt du Deutsch und US-Englisch um Einträge aus [eigencrow/IBMTTSDictionaries](https://github.com/eigencrow/IBMTTSDictionaries). Die Option ist zunächst ausgeschaltet. **Wörterbücher jetzt aktualisieren** prüft den aktuellen Zweig `master`; eine neue vollständige Version wird im Hintergrund übernommen. Für diese Aktualisierung wird Internet benötigt.
 
@@ -235,7 +251,7 @@ Nach einer manuell gestarteten Aktualisierung zeigt ein Dialog die Zahl neuer, u
 
 Mit **Datei hinzufügen** wählst du ein NVDA- oder Eloquence-Wörterbuch und seine Sprache. Eine NVDA-Datei wird als eigene Kopie importiert, die du über die Liste bearbeiten kannst; die Originaldatei bleibt unverändert. Ein Eloquence-Wörterbuch bleibt an seinem bisherigen Ort. Bei mehreren Eloquence-Dateien haben spätere Dateien Vorrang; **OK** oder **Übernehmen** speichert ihre Auswahl.
 
-Mit **Wörterbuchordner öffnen** erreichst du den vorhandenen Ordner `synthDrivers/reloqC/communityDictionaries` im Add-on. Dort liegen die mitgelieferten Dateien; dort werden auch Änderungen in einem Editor erkannt. Bei aktivierten Gemeinschaftswörterbüchern kannst du weitere Dateien mit dem Präfix aus der Sprachtabelle und einem dieser Namen ergänzen:
+Mit **Wörterbuchordner öffnen** erreichst du den vorhandenen Ordner `synthDrivers/eloqution/communityDictionaries` im Add-on. Dort liegen die mitgelieferten Dateien; dort werden auch Änderungen in einem Editor erkannt. Bei aktivierten Gemeinschaftswörterbüchern kannst du weitere Dateien mit dem Präfix aus der Sprachtabelle und einem dieser Namen ergänzen:
 
 - `main.dic` für das Hauptwörterbuch, zum Beispiel `DEUmain.dic` oder `ENUmain.dic`.
 - `Root.dic` für das Stammwörterbuch, zum Beispiel `DEURoot.dic`.
@@ -251,9 +267,9 @@ Unter **Add-on-Updates** prüft **Nach Add-on-Updates suchen** die veröffentlic
 
 ## Fehler melden
 
-NVDA kann Symbole verarbeiten, bevor der Text die Sprachausgabe erreicht; seine Symbolaussprache beeinflusst daher, welche Zeichen bei ReLoq ankommen. Technische Details stehen im [Arbeitsstand](https://github.com/hozosch/Reloq-C/blob/main/docs/CURRENT-WORK.md).
+NVDA kann Symbole verarbeiten, bevor der Text die Sprachausgabe erreicht; seine Symbolaussprache beeinflusst daher, welche Zeichen bei Eloqution ankommen. Technische Details stehen im [Arbeitsstand](https://github.com/leibylucw/Eloqution/blob/main/docs/CURRENT-WORK.md).
 
-Für eine [Fehlermeldung](https://github.com/hozosch/Reloq-C/issues) helfen ein kurzer Beispieltext, Sprache, Stimme, Version, Abtastrate und die Angabe, ob Wörterbücher eingeschaltet sind. Beschreibe auch, ob die Ausgabe abbricht, ein Wort falsch klingt oder NVDA selbst beendet wird.
+Für eine [Fehlermeldung](https://github.com/leibylucw/Eloqution/issues) helfen ein kurzer Beispieltext, Sprache, Stimme, Version, Abtastrate und die Angabe, ob Wörterbücher eingeschaltet sind. Beschreibe auch, ob die Ausgabe abbricht, ein Wort falsch klingt oder NVDA selbst beendet wird.
 
 ## SAPI5 für x64 und x86
 

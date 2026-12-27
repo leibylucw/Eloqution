@@ -51,10 +51,10 @@ def main():
         translate=lambda value:value
     builtins._=translate
     module('addonHandler',initTranslation=lambda:None,
-           getCodeAddon=lambda:types.SimpleNamespace(manifest={'name':'reloqC','version':'test'}))
+           getCodeAddon=lambda:types.SimpleNamespace(manifest={'name':'eloqution','version':'test'}))
     class Configuration(dict):
         spec = {}
-    module('config',conf=Configuration(speech={'reloqC':{}},reloqCUpdates={'automatic':True,'lastOffered':''}))
+    module('config',conf=Configuration(speech={'eloqution':{}},eloqutionUpdates={'automatic':True,'lastOffered':''}))
     module('globalPluginHandler',GlobalPlugin=type('GlobalPlugin',(),{}))
     module('gui',__path__=[],messageBox=lambda *a,**k:None)
     class SettingsPanel(Widget):
@@ -69,12 +69,13 @@ def main():
     for name in ('ALL','LEFT','RIGHT','BOTTOM','EXPAND','HORIZONTAL','EVT_CHECKBOX',
                  'EVT_SPINCTRL','EVT_TEXT','EVT_BUTTON','EVT_WINDOW_DESTROY','EVT_CHOICE','EVT_LISTBOX'):
         setattr(wx,name,1)
-    langs=module('synthDrivers.reloqC._reloq_languages',LANGUAGES={},LANGUAGE_DISPLAY_ORDER=[])
-    module('synthDrivers',__path__=[]);module('synthDrivers.reloqC',__path__=[],
+    langs=module('synthDrivers.eloqution._reloq_languages',LANGUAGES={},LANGUAGE_DISPLAY_ORDER=[])
+    module('synthDrivers',__path__=[]);module('synthDrivers.eloqution',__path__=[],
         PAUSE_MODES=('Never','Only at text end','Always','Custom'),
         CUSTOM_PAUSES=[('key'+str(i),'Pause '+str(i),-1) for i in range(10)],
         EQ_PRESETS=((0,0,0),(4,0,-1),(-1,0,4),(0,-1,-4)))
-    module('synthDrivers.reloqC._reloq_dictionary_manager',DictionarySource=object)
+    module('synthDrivers.eloqution._reloq_updates',installed_build_number=lambda:9)
+    module('synthDrivers.eloqution._reloq_dictionary_manager',DictionarySource=object)
     defaults=[400,400,400,400,150,250,150,150,150,400]
     class Synth:
         pauseMode='0'
@@ -88,13 +89,18 @@ def main():
             if preview:self.changes+=1
             else:self.pauses=list(values)
         def discard_pause_preview(self):self.live=self.pauses.copy()
-        name='reloqC';communityDictionaries=False;_pitchInHertz=False;_pitchHertz=150
-        _rateInWpm=False;_rateWpm=150
+        name='eloqution';communityDictionaries=False;_pitchInHertz=False;_pitchHertz=150
+        _rateInWpm=False;_rateWpm=150;_rateInEci=False;_rateEci=55
         _eqEnabled=False;_eqPreset=0;_eqCustomLow=0;_eqCustomMid=0;_eqCustomHigh=0
         filters=tuple((False,f,0,100) for f in (125,500,1200,3000,6000))
         def dictionary_manager(self):return types.SimpleNamespace(sources=[],repository='community')
         def configure_pitch_hertz(self,enabled,value):self._pitchInHertz=enabled;self._pitchHertz=value
-        def configure_rate_wpm(self,enabled,value):self._rateInWpm=enabled;self._rateWpm=value
+        def configure_rate_wpm(self,enabled,value):
+            self._rateInWpm=enabled;self._rateWpm=value
+            if enabled:self._rateInEci=False
+        def configure_rate_eci(self,enabled,value):
+            self._rateInEci=enabled;self._rateEci=value
+            if enabled:self._rateInWpm=False
         def configure_equalizer(self,enabled,preset,low,mid,high):
             self._eqEnabled,self._eqPreset=enabled,preset
             self._eqCustomLow,self._eqCustomMid,self._eqCustomHigh=low,mid,high
@@ -105,7 +111,7 @@ def main():
             self.saved=True
             sys.modules['config'].conf['speech'][self.name]['pauseMode']=self.pauseMode
     synth=Synth();module('synthDriverHandler',getSynth=lambda:synth)
-    path=Path(__file__).parent/'synth/globalPlugins/reloqCDictionaries/__init__.py'
+    path=Path(__file__).parent/'synth/globalPlugins/eloqutionDictionaries/__init__.py'
     spec=importlib.util.spec_from_file_location('reloq_panel_test',path)
     plugin=importlib.util.module_from_spec(spec);spec.loader.exec_module(plugin)
     panel=plugin.EloquenceSettingsPanel();panel.makeSettings(Widget())
@@ -115,6 +121,10 @@ def main():
     assert panel.pitch_hz_value.name==translate('Base pitch in hertz (1–24000):')
     assert panel.pitch_hz_mode.label==translate('Use base pitch in &hertz')
     assert panel.wpm_mode.label==translate('Use speech rate in &words per minute')
+    assert panel.eci_mode.enabled and not panel.eci_value.enabled and panel.eci_value.bounds==(0,250)
+    assert panel.eci_mode.label==translate('Use a fixed E&CI speed')
+    assert panel.eci_value.name==translate('ECI speed (0–250):')
+    assert panel.package_status.label==translate('Installed version: %s') % (translate('%s (build %s)') % ('test',9))
     assert panel.eq_mode.label==translate('Enable &equalizer')
     assert panel.community.label==translate('Use &community pronunciation dictionaries')
     assert panel.add_dictionary.label==translate('&Add file…')
@@ -252,6 +262,25 @@ def main():
     synth._camelCase=False;panel.onPanelActivated()
     assert not panel.camel_case.GetValue()
     assert not panel.camel_dictionary_priority.visible and not panel.camel_dictionary_priority.GetValue()
+    # The two exact rates exclude each other, for preview, Apply and Cancel.
+    panel=plugin.EloquenceSettingsPanel();panel.makeSettings(Widget())
+    panel.wpm_mode.SetValue(True);panel.on_wpm_changed(Widget());panel.onSave()
+    assert synth._rateInWpm and not synth._rateInEci
+    panel.eci_mode.SetValue(True);panel.on_eci_changed(Widget())
+    panel.eci_value.SetValue(120);panel.on_eci_changed(Widget())
+    assert not panel.wpm_mode.GetValue() and not panel.wpm_value.enabled and panel.eci_value.enabled
+    assert (synth._rateInWpm,synth._rateInEci,synth._rateEci)==(False,True,120)
+    panel.onDiscard()
+    assert (synth._rateInWpm,synth._rateInEci,synth._rateEci)==(True,False,55)
+    panel=plugin.EloquenceSettingsPanel();panel.makeSettings(Widget())
+    panel.eci_mode.SetValue(True);panel.eci_value.SetValue(120);panel.on_eci_changed(Widget());panel.onSave()
+    assert (synth._rateInWpm,synth._rateInEci,synth._rateEci)==(False,True,120) and not panel.wpm_dirty
+    panel.wpm_mode.SetValue(True);panel.on_wpm_changed(Widget())
+    assert not panel.eci_mode.GetValue() and not synth._rateInEci
+    panel.onDiscard()
+    assert (synth._rateInWpm,synth._rateInEci,synth._rateEci)==(False,True,120)
+    synth._rateInEci=False;panel.onPanelActivated()
+    assert not panel.eci_mode.GetValue() and not panel.eci_value.enabled
     print(f'NVDA settings panel ({locale or "en"}): translations, live Hertz/WPM/EQ preview, apply, cancel and refresh passed')
 
 

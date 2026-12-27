@@ -17,7 +17,7 @@ import ui
 import wx
 
 addonHandler.initTranslation()
-config.conf.spec["reloqCUpdates"] = {"automatic": "boolean(default=True)",
+config.conf.spec["eloqutionUpdates"] = {"automatic": "boolean(default=True)",
                                     "lastOffered": "string(default='')"}
 
 
@@ -173,13 +173,13 @@ class EqualizerFiltersDialog(wx.Dialog):
 
 
 class EloquenceSettingsPanel(SettingsPanel):
-    title = _("ReLoq C")
+    title = _("Eloqution")
 
     def makeSettings(self, content):
-        from synthDrivers.reloqC._reloq_languages import LANGUAGES, LANGUAGE_DISPLAY_ORDER
-        from synthDrivers.reloqC._reloq_dictionary_manager import DictionarySource
+        from synthDrivers.eloqution._reloq_languages import LANGUAGES, LANGUAGE_DISPLAY_ORDER
+        from synthDrivers.eloqution._reloq_dictionary_manager import DictionarySource
         synth = synthDriverHandler.getSynth()
-        self.synth = synth if synth is not None and synth.name == "reloqC" else None
+        self.synth = synth if synth is not None and synth.name == "eloqution" else None
         self.source_class = DictionarySource
         self.languages = [LANGUAGES[key] for key in LANGUAGE_DISPLAY_ORDER]
         self.volumes = (_("Main words"), _("Word roots"), _("Abbreviations"))
@@ -193,6 +193,8 @@ class EloquenceSettingsPanel(SettingsPanel):
         self._saved_pitch = ((self.synth._pitchInHertz, self.synth._pitchHertz)
                              if self.synth else None)
         self._saved_wpm = ((self.synth._rateInWpm, self.synth._rateWpm)
+                           if self.synth else None)
+        self._saved_eci = ((self.synth._rateInEci, self.synth._rateEci)
                            if self.synth else None)
         self._saved_eq = self._equalizer_state(self.synth)
         self._saved_filters = self.synth.equalizer_filters() if self.synth else None
@@ -225,13 +227,25 @@ class EloquenceSettingsPanel(SettingsPanel):
             initial=self.synth._rateWpm if self.synth else 150)
         self.wpm_value.SetName(wpm_label.GetLabelText())
         content.Add(self.wpm_value, 0, wx.ALL, 10)
+        self.eci_mode = wx.CheckBox(self, label=_("Use a fixed E&CI speed"))
+        self.eci_mode.SetValue(self.synth._rateInEci if self.synth else False)
+        content.Add(self.eci_mode, 0, wx.ALL, 10)
+        eci_label = wx.StaticText(self, label=_("ECI speed (0–250):"))
+        content.Add(eci_label, 0, wx.LEFT | wx.RIGHT, 10)
+        self.eci_value = wx.SpinCtrl(self, min=0, max=250,
+            initial=self.synth._rateEci if self.synth else 55)
+        self.eci_value.SetName(eci_label.GetLabelText())
+        content.Add(self.eci_value, 0, wx.ALL, 10)
         content.Add(wx.StaticText(self, label=_(
             "Changing NVDA's normal rate or rate boost switches back to the normal rate scale.")),
             0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self.wpm_mode.Bind(wx.EVT_CHECKBOX, self.on_wpm_changed)
         self.wpm_value.Bind(wx.EVT_SPINCTRL, self.on_wpm_changed)
         self.wpm_value.Bind(wx.EVT_TEXT, self.on_wpm_changed)
-        from synthDrivers.reloqC import PAUSE_MODES, CUSTOM_PAUSES
+        self.eci_mode.Bind(wx.EVT_CHECKBOX, self.on_eci_changed)
+        self.eci_value.Bind(wx.EVT_SPINCTRL, self.on_eci_changed)
+        self.eci_value.Bind(wx.EVT_TEXT, self.on_eci_changed)
+        from synthDrivers.eloqution import PAUSE_MODES, CUSTOM_PAUSES
         try:
             from gui.nvdaControls import SelectOnFocusSpinCtrl
         except ImportError:
@@ -336,7 +350,7 @@ class EloquenceSettingsPanel(SettingsPanel):
             0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self.status = wx.StaticText(self, label=_(
             "Own entries override community entries. Original files are kept unchanged.")
-            if self.synth else _("Select ReLoq C as the synthesizer first."))
+            if self.synth else _("Select Eloqution as the synthesizer first."))
         content.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.update = wx.Button(self, label=_("&Update dictionaries now"))
@@ -357,9 +371,12 @@ class EloquenceSettingsPanel(SettingsPanel):
         self.installed_name = package_manifest['name']
         content.Add(wx.StaticText(self, label=_("Add-on updates")), 0, wx.ALL, 10)
         self.auto_update = wx.CheckBox(self, label=_("Automatically check for add-on updates"))
-        self.auto_update.SetValue(config.conf["reloqCUpdates"]["automatic"])
+        self.auto_update.SetValue(config.conf["eloqutionUpdates"]["automatic"])
         content.Add(self.auto_update, 0, wx.ALL, 10)
-        self.package_status = wx.StaticText(self, label=_("Installed version: %s") % self.installed_version)
+        from synthDrivers.eloqution._reloq_updates import installed_build_number
+        build = installed_build_number()
+        shown = _("%s (build %s)") % (self.installed_version, build) if build else self.installed_version
+        self.package_status = wx.StaticText(self, label=_("Installed version: %s") % shown)
         content.Add(self.package_status, 0, wx.LEFT | wx.RIGHT, 10)
         self.package_button = wx.Button(self, label=_("Check for add-on updates"))
         self.package_button.Bind(wx.EVT_BUTTON, self.on_package_update)
@@ -368,7 +385,7 @@ class EloquenceSettingsPanel(SettingsPanel):
     def on_package_update(self, event):
         if self.package_pending:
             return
-        from synthDrivers.reloqC import _reloq_updates
+        from synthDrivers.eloqution import _reloq_updates
         candidate, installed = self.package_update, self.installed_version
         self.package_pending = True
         self.package_button.Enable(False)
@@ -428,7 +445,7 @@ class EloquenceSettingsPanel(SettingsPanel):
                     wx.CallAfter(report, None, _reloq_updates.check(installed), None, None)
             except Exception as error:
                 wx.CallAfter(report, error, None, temporary, None)
-        threading.Thread(target=work, name='ReLoq package update', daemon=True).start()
+        threading.Thread(target=work, name='Eloqution package update', daemon=True).start()
 
     def _refresh_pause_fields(self, synth):
         if synth is not self._pause_synth:
@@ -508,6 +525,8 @@ class EloquenceSettingsPanel(SettingsPanel):
             field.Enable(enabled)
         self.wpm_mode.Enable(enabled)
         self.wpm_value.Enable(enabled and self.wpm_mode.GetValue())
+        self.eci_mode.Enable(enabled)
+        self.eci_value.Enable(enabled and self.eci_mode.GetValue())
         self.eq_mode.Enable(enabled)
         self.eq_advanced.Enable(enabled)
         self.eq_preset.Enable(enabled and self.eq_mode.GetValue())
@@ -535,7 +554,7 @@ class EloquenceSettingsPanel(SettingsPanel):
     def _equalizer_values(synth):
         if synth is None:
             return (0, 0, 0)
-        from synthDrivers.reloqC import EQ_PRESETS
+        from synthDrivers.eloqution import EQ_PRESETS
         return ((synth._eqCustomLow, synth._eqCustomMid, synth._eqCustomHigh)
                 if synth._eqPreset == 4 else EQ_PRESETS[synth._eqPreset])
 
@@ -566,7 +585,7 @@ class EloquenceSettingsPanel(SettingsPanel):
 
     def on_equalizer_preset(self, event):
         if not self._updating_controls and self.current_synth():
-            from synthDrivers.reloqC import EQ_PRESETS
+            from synthDrivers.eloqution import EQ_PRESETS
             preset = self.eq_preset.GetSelection()
             state = self._equalizer_state(self.synth)
             values = state[2:] if preset == 4 else EQ_PRESETS[preset]
@@ -603,7 +622,25 @@ class EloquenceSettingsPanel(SettingsPanel):
         if not self._updating_controls and synth:
             value = self.wpm_value.GetValue()
             if isinstance(value, int) and 1 <= value <= 6000:
+                if self.wpm_mode.GetValue():
+                    # The two exact rates exclude each other.
+                    self.eci_mode.SetValue(False)
+                    self.eci_value.Enable(False)
                 synth.configure_rate_wpm(bool(self.wpm_mode.GetValue()), value)
+                self.wpm_dirty = True
+        event.Skip()
+
+    def on_eci_changed(self, event):
+        synth = self.synth if self.current_synth() else None
+        self.eci_value.Enable(bool(synth) and self.eci_mode.GetValue())
+        if not self._updating_controls and synth:
+            value = self.eci_value.GetValue()
+            if isinstance(value, int) and 0 <= value <= 250:
+                if self.eci_mode.GetValue():
+                    self.wpm_mode.SetValue(False)
+                    self.wpm_value.Enable(False)
+                synth.configure_rate_eci(bool(self.eci_mode.GetValue()), value)
+                # One flag covers both exact rates, as either changes the other.
                 self.wpm_dirty = True
         event.Skip()
 
@@ -676,7 +713,7 @@ class EloquenceSettingsPanel(SettingsPanel):
                 if dialog.ShowModal() != wx.ID_OK:
                     return
                 path = dialog.GetPath()
-            from synthDrivers.reloqC._reloq_nvda_dicts import identify_file
+            from synthDrivers.eloqution._reloq_nvda_dicts import identify_file
             try:
                 suggested = identify_file(path)
             except ValueError:
@@ -866,7 +903,7 @@ class EloquenceSettingsPanel(SettingsPanel):
                     field.SetFocus()
                     field.SetSelection(0, -1)
                     return False
-        from synthDrivers.reloqC._reloq_dictionary_manager import validate_sources
+        from synthDrivers.eloqution._reloq_dictionary_manager import validate_sources
         try:
             validate_sources(self.sources)
         except (OSError, ValueError) as error:
@@ -875,7 +912,7 @@ class EloquenceSettingsPanel(SettingsPanel):
         return True
 
     def onSave(self):
-        config.conf["reloqCUpdates"]["automatic"] = self.auto_update.GetValue()
+        config.conf["eloqutionUpdates"]["automatic"] = self.auto_update.GetValue()
         if self.current_synth():
             completed = self.begin()
             try:
@@ -889,6 +926,7 @@ class EloquenceSettingsPanel(SettingsPanel):
                     self.synth.configure_pitch_hertz(self.pitch_hz_mode.GetValue(), self.pitch_hz_value.GetValue())
                 if self.wpm_dirty:
                     self.synth.configure_rate_wpm(self.wpm_mode.GetValue(), self.wpm_value.GetValue())
+                    self.synth.configure_rate_eci(self.eci_mode.GetValue(), self.eci_value.GetValue())
                 if self.eq_dirty:
                     state = self._equalizer_state(self.synth)
                     self.synth.configure_equalizer(bool(self.eq_mode.GetValue()),
@@ -908,6 +946,7 @@ class EloquenceSettingsPanel(SettingsPanel):
                 self._pause_restore = None
                 self._saved_pitch = (self.synth._pitchInHertz, self.synth._pitchHertz)
                 self._saved_wpm = (self.synth._rateInWpm, self.synth._rateWpm)
+                self._saved_eci = (self.synth._rateInEci, self.synth._rateEci)
                 self._saved_eq = self._equalizer_state(self.synth)
                 self._saved_filters = self.synth.equalizer_filters()
                 self.pitch_dirty = self.wpm_dirty = self.eq_dirty = False
@@ -927,6 +966,8 @@ class EloquenceSettingsPanel(SettingsPanel):
                 synth.configure_pitch_hertz(*self._saved_pitch)
             if self.wpm_dirty and self._saved_wpm is not None:
                 synth.configure_rate_wpm(*self._saved_wpm)
+                if self._saved_eci is not None:
+                    synth.configure_rate_eci(*self._saved_eci)
             if self.eq_dirty and self._saved_eq is not None:
                 synth.configure_equalizer(*self._saved_eq)
                 if self._saved_filters is not None:
@@ -956,7 +997,7 @@ class EloquenceSettingsPanel(SettingsPanel):
         super().onPanelActivated()
 
     def _refresh_settings(self, synth):
-        if synth is not None and synth.name == "reloqC" and synth is not self.synth:
+        if synth is not None and synth.name == "eloqution" and synth is not self.synth:
             self.operation += 1
             self.pending = False
             self.synth = synth
@@ -966,6 +1007,8 @@ class EloquenceSettingsPanel(SettingsPanel):
             self.pitch_dirty = False
             self.wpm_mode.SetValue(synth._rateInWpm)
             self.wpm_value.SetValue(synth._rateWpm)
+            self.eci_mode.SetValue(synth._rateInEci)
+            self.eci_value.SetValue(synth._rateEci)
             self.wpm_dirty = False
             self.eq_dirty = False
             self.segmentation.SetValue(getattr(synth, "_wordSegmentation", False))
@@ -987,6 +1030,9 @@ class EloquenceSettingsPanel(SettingsPanel):
             self.wpm_mode.SetValue(self.synth._rateInWpm)
             self.wpm_value.SetValue(self.synth._rateWpm)
             self._saved_wpm = (self.synth._rateInWpm, self.synth._rateWpm)
+            self.eci_mode.SetValue(self.synth._rateInEci)
+            self.eci_value.SetValue(self.synth._rateEci)
+            self._saved_eci = (self.synth._rateInEci, self.synth._rateEci)
         if self.current_synth() and not self.eq_dirty:
             self.eq_mode.SetValue(self.synth._eqEnabled)
             self.eq_preset.SetSelection(self.synth._eqPreset)
@@ -1011,14 +1057,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._offered = set()
         manifest = addonHandler.getCodeAddon().manifest
         self._addon_name = manifest['name']
-        from synthDrivers.reloqC import _reloq_updates
+        from synthDrivers.eloqution import _reloq_updates
         self._updates = _reloq_updates.AutomaticUpdates(manifest['version'],
-            lambda: config.conf['reloqCUpdates']['automatic'],
+            lambda: config.conf['eloqutionUpdates']['automatic'],
             lambda update: wx.CallAfter(self._offer_update, update))
         self._updates.start()
 
     def _offer_update(self, update):
-        settings = config.conf['reloqCUpdates']
+        settings = config.conf['eloqutionUpdates']
         if (self._closed or not settings['automatic'] or update.identity in self._offered or
                 update.identity == settings['lastOffered']):
             return
@@ -1028,14 +1074,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             return
         ui.message(_("Downloading update…"))
         def work():
-            from synthDrivers.reloqC import _reloq_updates
+            from synthDrivers.eloqution import _reloq_updates
             temporary = tempfile.TemporaryDirectory(prefix='reloq-update-')
             try:
                 path = _reloq_updates.download(update, temporary.name)
                 wx.CallAfter(self._install_update, update, temporary, path, None)
             except Exception as error:
                 wx.CallAfter(self._install_update, update, temporary, None, error)
-        threading.Thread(target=work, name='ReLoq download update', daemon=True).start()
+        threading.Thread(target=work, name='Eloqution download update', daemon=True).start()
 
     def _install_update(self, update, temporary, path, error):
         try:

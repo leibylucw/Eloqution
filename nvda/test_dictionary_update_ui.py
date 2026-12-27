@@ -8,8 +8,8 @@ import unittest
 from unittest import mock
 import weakref
 
-SOURCE=Path(__file__).resolve().parents[1]/'addon/synth/globalPlugins/reloqCDictionaries/__init__.py'
-DRIVER=Path(__file__).resolve().parents[1]/'addon/synth/synthDrivers/reloqC/__init__.py'
+SOURCE=Path(__file__).resolve().parents[1]/'addon/synth/globalPlugins/eloqutionDictionaries/__init__.py'
+DRIVER=Path(__file__).resolve().parents[1]/'addon/synth/synthDrivers/eloqution/__init__.py'
 
 
 class Control:
@@ -83,11 +83,11 @@ class UpdateDialogTests(unittest.TestCase):
             _dictionary_updater=types.SimpleNamespace(current=lambda value:value==revision[0]))
         wx=types.ModuleType('wx');wx.CallAfter=pending.append
         package=types.ModuleType('globalPlugins');package.__path__=[]
-        plugin=types.ModuleType('globalPlugins.reloqCDictionaries');plugin.dictionary_update_message=self.env['dictionary_update_message']
+        plugin=types.ModuleType('globalPlugins.eloqutionDictionaries');plugin.dictionary_update_message=self.env['dictionary_update_message']
         ui=types.ModuleType('ui');ui.message=shown.append
         details={'dictionary_update':{'compared':True,'added':2,'total':8,'added_files':1,'total_files':2}}
         with mock.patch.dict(sys.modules,{'wx':wx,'ui':ui,'globalPlugins':package,
-                                          'globalPlugins.reloqCDictionaries':plugin}):
+                                          'globalPlugins.eloqutionDictionaries':plugin}):
             env['_dictionary_update_notice'](instance,5,details)
             self.assertFalse(shown);pending.pop(0)();self.assertEqual(len(shown),1)
             self.assertIn('New entries: 2',shown[0]);self.assertIn('New dictionary files: 1',shown[0])

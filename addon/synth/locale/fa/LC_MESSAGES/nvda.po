@@ -1,7 +1,7 @@
-# Translations reuse ReLoq C platform UI wording and standard locale names.
+# Translations reuse Eloqution platform UI wording and standard locale names.
 # Current messages are translated; native-speaker review is still needed.
 msgid ""
-msgstr "Project-Id-Version: ReLoq C 1.4.1\nLanguage: fa\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: Eloqution 1.4.1\nLanguage: fa\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
 msgid "&Add file…"
 msgstr "&افزودن پرونده…"
@@ -195,18 +195,18 @@ msgstr "ویرایش واژه‌نامهٔ NVDA…"
 msgid "Eloquence"
 msgstr "Eloquence"
 
-msgid "ReLoq C"
-msgstr "ReLoq C"
+msgid "Eloqution"
+msgstr "Eloqution"
 
 #, python-format
-msgid "ReLoq C version %s is available. Download and install it?"
-msgstr "نسخهٔ %s از ReLoq C در دسترس است. دانلود و نصب شود؟"
+msgid "Eloqution version %s is available. Download and install it?"
+msgstr "نسخهٔ %s از Eloqution در دسترس است. دانلود و نصب شود؟"
 
-msgid "ReLoq C: Persian and Pinglish test"
-msgstr "ReLoq C: آزمایش فارسی و پینگلیش"
+msgid "Eloqution: Persian and Pinglish test"
+msgstr "Eloqution: آزمایش فارسی و پینگلیش"
 
-msgid "ReLoq C: fifteen language variants"
-msgstr "ReLoq C: پانزده گونهٔ زبانی"
+msgid "Eloqution: fifteen language variants"
+msgstr "Eloqution: پانزده گونهٔ زبانی"
 
 msgid "Eloquence files are saved with OK or Apply. NVDA imports and edits take effect immediately."
 msgstr "پرونده‌های Eloquence با تأیید یا اعمال ذخیره می‌شوند. وارد کردن و ویرایش واژه‌نامه‌های NVDA بلافاصله اعمال می‌شود."
@@ -412,8 +412,8 @@ msgstr "این نسخهٔ واردشده حذف شود؟ واژه‌نامهٔ �
 msgid "Rou&ghness"
 msgstr "&خشونت صدا"
 
-msgid "Select ReLoq C as the synthesizer first."
-msgstr "ابتدا ReLoq C را به عنوان موتور گفتار انتخاب کنید."
+msgid "Select Eloqution as the synthesizer first."
+msgstr "ابتدا Eloqution را به عنوان موتور گفتار انتخاب کنید."
 
 msgid "Shorten pa&uses"
 msgstr "کوتاه کردن &مکث‌ها"
@@ -588,3 +588,30 @@ msgstr "بازنشانی مدت مکث‌ها به مقادیر پیش‌فرض"
 
 msgid "Pause durations reset. Choose Apply or OK to save."
 msgstr "مدت مکث‌ها بازنشانی شد. برای ذخیره، اِعمال یا تأیید را انتخاب کنید."
+
+msgid "Volume gain"
+msgstr "تقویت بلندی صدا"
+
+msgid "Voice model"
+msgstr "مدل صدا"
+
+msgid "Off"
+msgstr "خاموش"
+
+msgid "Male"
+msgstr "مرد"
+
+msgid "Female"
+msgstr "زن"
+
+msgid "Use a fixed E&CI speed"
+msgstr "استفاده از سرعت ثابت E&CI"
+
+msgid "ECI speed (0–250):"
+msgstr "سرعت ECI (0–250):"
+
+msgid "Fixed ECI speed off; using the normal rate scale."
+msgstr "سرعت ثابت ECI خاموش شد؛ از مقیاس عادی سرعت استفاده می‌شود."
+
+msgid "%s (build %s)"
+msgstr "%s (ساخت %s)"

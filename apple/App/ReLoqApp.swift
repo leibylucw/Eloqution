@@ -1,4 +1,4 @@
-// ReLoq C companion app for iOS and macOS: settings and a test reader.
+// Eloqution companion app for iOS and macOS: settings and a test reader.
 // The voices themselves live in the speech synthesis extension.
 //
 // ReLoq C

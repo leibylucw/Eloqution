@@ -62,11 +62,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             import nvwave
             import speech
             import synthDriverHandler
-            import synthDrivers.reloqC as reloq
+            import synthDrivers.eloqution as reloq
             nvwave.WavePlayer = self.player
             reloq.SynthDriver._make_player = staticmethod(self.player)
             speech.cancelSpeech()
-            if not synthDriverHandler.setSynth('reloqC'):
+            if not synthDriverHandler.setSynth('eloqution'):
                 raise RuntimeError('synth selection failed')
             self.synth = synthDriverHandler.getSynth()
             self.synth.pauseMode = '2'

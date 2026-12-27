@@ -34,7 +34,7 @@ from speech.extensions import filter_speechSequence
 from synthDriverHandler import (SynthDriver as BaseSynthDriver, VoiceInfo, LanguageInfo,
                                 synthDoneSpeaking, synthIndexReached)
 
-from ._reloq_eci_direct import (DirectEciEngine, EciBreak, READ_EMOJI, PAUSE_NATIVE, PAUSE_PERIOD, EciIndex, EciPitch, EciPitchHz, EciProsody, EciLanguage, EciText, EciCapitalWord, NATIVE_VOLUME,
+from ._reloq_eci_direct import (DirectEciEngine, EciBreak, READ_EMOJI, VOLUME_GAIN, PAUSE_NATIVE, PAUSE_PERIOD, EciIndex, EciPitch, EciPitchHz, EciProsody, EciLanguage, EciText, EciCapitalWord, NATIVE_VOLUME,
                                 NATIVE_SPEED, NATIVE_WPM, NATIVE_PITCH, NATIVE_INFLECTION, PROCESS_TAGS,
                                 PAUSE_MODE, HEAD_SIZE, ROUGHNESS, BREATHINESS, GENDER, SAMPLE_RATES,
                                 DICTIONARY, PHRASE_PREDICTION, ORIGINAL_QUESTIONS, MELLOW_MODE, ORIGINAL_ACOUSTIC_CLOCK, PITCH_DECLINATION, REPEAT_COUNTS, NUMBER_READING, DIGIT_THRESHOLD, WORD_SEGMENTATION, CAMEL_CASE, CAMEL_IGNORE_DICTIONARY,
@@ -192,7 +192,7 @@ def _command_pitch(command, base_pitch):
     return max(0, min(100, int(round(value))))
 
 
-def _parts(speech_sequence, *, base_pitch=50, base_pitch_hz=0, base_rate=50, base_wpm=0, base_volume=100, rate_boost=False, voice_tags=False,
+def _parts(speech_sequence, *, base_pitch=50, base_pitch_hz=0, base_rate=50, base_wpm=0, base_eci=None, base_volume=100, rate_boost=False, voice_tags=False,
            language=GERMAN, voice="1", languages=LANGUAGES, text_transform=None):
     """Keep NVDA's text and indices together in one native utterance.
 
@@ -268,6 +268,10 @@ def _parts(speech_sequence, *, base_pitch=50, base_pitch_hz=0, base_rate=50, bas
                     multiplier = getattr(item, "multiplier", None)
                     wpm = round(base_wpm * multiplier) if isinstance(multiplier, (int, float)) and math.isfinite(multiplier) else round(base_wpm * value / max(1, base_rate))
                 parts.append(EciProsody(8, max(1, min(6000, wpm))))
+            elif rate and base_eci is not None:
+                # A fixed ECI speed keeps NVDA's relative rate changes.
+                parts.append(EciProsody(6, max(0, min(250, base_eci if value == base_rate else
+                    round(base_eci * value / max(1, base_rate))))))
             else:
                 parts.append(EciProsody(6 if rate else 7,
                     _native_speed(value, rate_boost) if rate else value))
@@ -326,6 +330,7 @@ def _parts(speech_sequence, *, base_pitch=50, base_pitch_hz=0, base_rate=50, bas
 
 
 PAUSE_MODES = (_("Never"), _("Only at text end"), _("Always"), _("Custom"))
+VOLUME_GAINS = (0, 3, 6, 9, 12)
 CUSTOM_PAUSES = (
     ("_pausePeriod", _("Period (ms)"), -1),
     ("_pauseColon", _("Colon (ms)"), -1),
@@ -355,9 +360,9 @@ def pause_defaults(language):
 
 
 class SynthDriver(BaseSynthDriver):
-    name = "reloqC"
+    name = "eloqution"
     # Translators: Name in NVDA's synthesizer selection dialog.
-    description = _("ReLoq C")
+    description = _("Eloqution")
     supportedCommands = {BreakCommand, IndexCommand, CharacterModeCommand, PitchCommand, RateCommand,
                          VolumeCommand, LangChangeCommand, EciTagCommand, SegmentationGuard, NativeDictionaryWord, CapitalWordCommand, SayAllContinuation}
     supportedNotifications = {synthIndexReached, synthDoneSpeaking}
@@ -373,6 +378,10 @@ class SynthDriver(BaseSynthDriver):
         NumericDriverSetting("pitchDeclination", _("Pitch decline (%)"),
                              availableInSettingsRing=True, defaultVal=100, normalStep=5),
         BaseSynthDriver.VolumeSetting(),
+        DriverSetting("volumeGain", _("Volume gain"), defaultVal="0"),
+        # No default: profiles saved before this setting existed must keep
+        # the model of their voice preset.
+        DriverSetting("voiceModel", _("Voice model")),
         NumericDriverSetting("headSize", _("&Head size"), False, defaultVal=50),
         NumericDriverSetting("roughness", _("Rou&ghness"), False, defaultVal=0),
         NumericDriverSetting("breathiness", _("&Breathiness"), False, defaultVal=0),
@@ -401,6 +410,8 @@ class SynthDriver(BaseSynthDriver):
         BooleanDriverSetting("_pitchInHertz", _("Use pitch in hertz"), defaultVal=False),
         NumericDriverSetting("_rateWpm", _("Rate in words per minute"), defaultVal=150, minVal=1, maxVal=6000),
         BooleanDriverSetting("_rateInWpm", _("Use rate in words per minute"), defaultVal=False),
+        NumericDriverSetting("_rateEci", _("ECI speed (0–250):"), defaultVal=55, minVal=0, maxVal=250),
+        BooleanDriverSetting("_rateInEci", _("Use a fixed E&CI speed"), defaultVal=False),
         BooleanDriverSetting("_eqEnabled", _("Enable equalizer"), defaultVal=False),
         NumericDriverSetting("_eqPreset", _("Equalizer preset"), defaultVal=0, minVal=0, maxVal=4),
         NumericDriverSetting("_eqCustomLow", _("Equalizer bass"), defaultVal=0, minVal=-12, maxVal=12),
@@ -444,6 +455,9 @@ class SynthDriver(BaseSynthDriver):
         self._rateWpm = 150
         self._rateInWpm = False
         self._applied_wpm = 0
+        self._rateEci = 55
+        self._rateInEci = False
+        self._applied_speed = None
         self._pitch = 50
         self._pitchHertz = 150
         self._pitchInHertz = False
@@ -451,6 +465,7 @@ class SynthDriver(BaseSynthDriver):
         self._loading_voice_settings = False
         self._inflection = 30
         self._volume = 100
+        self._volumeGain = "0"
         self._headSize = 50
         self._roughness = 0
         self._breathiness = 0
@@ -502,6 +517,7 @@ class SynthDriver(BaseSynthDriver):
         # On the first NVDA initialization, match the selected voice's ECI
         # preset. NVDA subsequently restores any existing saved pitch.
         self._pitch = dict(default_voice.parameters).get(NATIVE_PITCH, self._pitch)
+        self._voiceModel = str(dict(default_voice.parameters).get(GENDER, 0))
         initial_language, initial_voice = self._selectedLanguage, self._voice
         player = self._make_player(11025)
         self._transport = EciTextTransport(
@@ -516,7 +532,7 @@ class SynthDriver(BaseSynthDriver):
         )
         # Enqueue defaults before speech. NVDA may show a stored/default
         # setting without calling its setter on the first initialization.
-        self._transport.set_parameter(NATIVE_SPEED, _native_speed(self._rate))
+        self._sync_speed()
         self._transport.set_parameter(NATIVE_PITCH, self._pitch)
         self._transport.set_parameter(NATIVE_INFLECTION, self._inflection)
         self._transport.set_parameter(NATIVE_VOLUME, self._volume)
@@ -543,7 +559,7 @@ class SynthDriver(BaseSynthDriver):
             revision = source["source_commit"]
         except (OSError, ValueError, KeyError, TypeError):
             revision = "local"
-        log.info("ReLoq C loaded driver %s, source %s, DLL %s", __file__, revision, DLL)
+        log.info("Eloqution loaded driver %s, source %s, DLL %s", __file__, revision, DLL)
 
     def _prepare_speech_sequence(self, sequence):
         if self._terminating:
@@ -1114,7 +1130,7 @@ class SynthDriver(BaseSynthDriver):
             self._sampleRate = value
             self._transport.set_sample_rate(int(value), self._make_player, completed)
 
-    # The ReLoq panel owns the mode and the durations. Keep the existing
+    # The Eloqution panel owns the mode and the durations. Keep the existing
     # profile key without having NVDA generate a second selector in Speech.
     def getConfigSpec(self):
         spec = super().getConfigSpec()
@@ -1140,6 +1156,7 @@ class SynthDriver(BaseSynthDriver):
         if not previous:
             self._sync_pitch_hertz()
             self._sync_wpm()
+            self._sync_speed()
             self._sync_custom_pauses()
             self._sync_equalizer()
 
@@ -1231,6 +1248,7 @@ class SynthDriver(BaseSynthDriver):
         if not was_loading:
             self._sync_pitch_hertz()
             self._sync_wpm()
+            self._sync_speed()
             self._sync_custom_pauses()
             self._sync_equalizer()
 
@@ -1307,8 +1325,8 @@ class SynthDriver(BaseSynthDriver):
                     dictionaries, dictionaries / ".cache",
                     self._apply_dictionary_snapshot,
                     lambda error: log.warning("Community dictionary refresh failed: %s", error),
-                    settings_path=profile / "reloqCDictionaries.json",
-                    legacy_settings=profile / "reloqCommunityDictionaries" / "sources.json",
+                    settings_path=profile / "eloqutionDictionaries.json",
+                    legacy_settings=profile / "eloqutionCommunityDictionaries" / "sources.json",
                     on_update=self._dictionary_update_notice,
                     on_load_error=self._dictionary_snapshot_failed)
             return self._dictionary_updater
@@ -1321,7 +1339,7 @@ class SynthDriver(BaseSynthDriver):
                         not self._dictionary_updater.current(revision)):
                     return
             import ui
-            from globalPlugins.reloqCDictionaries import dictionary_update_message
+            from globalPlugins.eloqutionDictionaries import dictionary_update_message
             ui.message(dictionary_update_message(details))
         wx.CallAfter(show)
 
@@ -1674,9 +1692,10 @@ class SynthDriver(BaseSynthDriver):
             except ValueError:
                 voice = language.voice(None).id
             self._transport.select_voice(selected, voice, parameters=(
-                (NATIVE_SPEED, _native_speed(self._rate, self._rateBoost)),
+                (NATIVE_SPEED, self._base_speed()),
                 (NATIVE_PITCH, self._pitch), (NATIVE_INFLECTION, self._inflection),
-                (NATIVE_VOLUME, self._volume), (HEAD_SIZE, self._headSize),
+                (NATIVE_VOLUME, self._volume), (VOLUME_GAIN, int(self._volumeGain)),
+                (GENDER, int(self._voiceModel)), (HEAD_SIZE, self._headSize),
                 (ROUGHNESS, self._roughness), (BREATHINESS, self._breathiness),
                 (PROCESS_TAGS, int(self._voiceTags)), (PAUSE_MODE, self._effective_pause_mode(self._pauseMode)),
                 (NUMBER_READING, int(self._numberMode)), (DIGIT_THRESHOLD, self._digitThreshold),
@@ -1687,6 +1706,7 @@ class SynthDriver(BaseSynthDriver):
                 (MELLOW_MODE, int(self._mellowMode)),
             ) + (((PITCH_HZ, self._pitchHertz),) if self._pitchInHertz else ()))
             self._selectedLanguage, self._voice = selected, voice
+            self._applied_speed = self._base_speed()
         self._refresh_clock_checkbox()
 
     def _get_voice(self):
@@ -1709,6 +1729,8 @@ class SynthDriver(BaseSynthDriver):
                         ROUGHNESS: "roughness", BREATHINESS: "breathiness"}.get(parameter)
                 if name is not None:
                     setattr(self, "_" + name, value)
+                elif parameter == GENDER:
+                    self._voiceModel = str(value)
 
     def _get_availableVoices(self):
         language = self._languages[self._selectedLanguage]
@@ -1729,17 +1751,12 @@ class SynthDriver(BaseSynthDriver):
         return self._rate
 
     def _set_rate(self, value):
-        switched = False
         with self._submit_lock:
-            self._set_setting("rate", NATIVE_SPEED, value,
-                              _native_speed(value, self._rateBoost))
-            if self._rateInWpm and not self._loading_voice_settings:
-                self._rateInWpm = False
-                self._sync_wpm()
-                switched = True
-        if switched:
-            import ui
-            ui.message(_("WPM rate off; using the normal rate scale."))
+            speed = _native_speed(value, self._rateBoost)
+            self._set_setting("rate", NATIVE_SPEED, value, speed)
+            self._applied_speed = speed
+            switched = self._leave_exact_rate()
+        self._announce_normal_rate(switched)
 
     def _get_rateBoost(self):
         return self._rateBoost
@@ -1747,20 +1764,57 @@ class SynthDriver(BaseSynthDriver):
     def _set_rateBoost(self, enable):
         if not isinstance(enable, bool):
             raise ValueError("rateBoost must be boolean")
-        switched = False
         with self._submit_lock:
             if self._terminating or self._rateBoost == enable:
                 return
             self._rateBoost = enable
-            self._transport.set_parameter(
-                NATIVE_SPEED, _native_speed(self._rate, enable))
-            if self._rateInWpm and not self._loading_voice_settings:
+            self._applied_speed = _native_speed(self._rate, enable)
+            self._transport.set_parameter(NATIVE_SPEED, self._applied_speed)
+            switched = self._leave_exact_rate()
+        self._announce_normal_rate(switched)
+
+    def _leave_exact_rate(self):
+        """NVDA's own rate controls end WPM and fixed ECI speed. Called with
+        the slider's speed already queued; returns the message to announce."""
+        if self._loading_voice_settings:
+            return None
+        message = None
+        if self._rateInWpm:
+            self._rateInWpm = False
+            self._sync_wpm()
+            message = _("WPM rate off; using the normal rate scale.")
+        if self._rateInEci:
+            self._rateInEci = False
+            message = _("Fixed ECI speed off; using the normal rate scale.")
+        return message
+
+    @staticmethod
+    def _announce_normal_rate(message):
+        if message:
+            import ui
+            ui.message(message)
+
+    def _base_speed(self):
+        return self._rateEci if self._rateInEci else _native_speed(self._rate, self._rateBoost)
+
+    def _sync_speed(self):
+        with self._submit_lock:
+            if self._terminating:
+                return
+            wanted = self._base_speed()
+            if wanted != self._applied_speed:
+                self._transport.set_parameter(NATIVE_SPEED, wanted)
+                self._applied_speed = wanted
+
+    def configure_rate_eci(self, enabled, value):
+        if type(enabled) is not bool or type(value) is not int or not 0 <= value <= 250:
+            raise ValueError("invalid fixed ECI speed")
+        with self._submit_lock:
+            self._rateEci, self._rateInEci = value, enabled
+            if enabled:
                 self._rateInWpm = False
                 self._sync_wpm()
-                switched = True
-        if switched:
-            import ui
-            ui.message(_("WPM rate off; using the normal rate scale."))
+            self._sync_speed()
 
     def _sync_wpm(self):
         with self._submit_lock:
@@ -1776,6 +1830,9 @@ class SynthDriver(BaseSynthDriver):
             raise ValueError("invalid WPM rate setting")
         with self._submit_lock:
             self._rateWpm, self._rateInWpm = value, enabled
+            if enabled:
+                self._rateInEci = False
+                self._sync_speed()
             self._sync_wpm()
 
     def _get_pitch(self):
@@ -1866,6 +1923,39 @@ class SynthDriver(BaseSynthDriver):
     def _set_volume(self, value):
         self._set_setting("volume", NATIVE_VOLUME, value)
 
+    def _set_choice(self, name, parameter, value, choices):
+        if value not in choices:
+            raise ValueError(f"invalid {name}")
+        with self._submit_lock:
+            if self._terminating or getattr(self, "_" + name) == value:
+                return
+            self._transport.set_parameter(parameter, int(value))
+            setattr(self, "_" + name, value)
+
+    def _get_availableVolumegains(self):
+        return OrderedDict((str(value), StringParameterInfo(str(value), f"+{value} dB" if value else _("Off")))
+                           for value in VOLUME_GAINS)
+
+    _get_availableVolumeGains = _get_availableVolumegains
+
+    def _get_volumeGain(self):
+        return self._volumeGain
+
+    def _set_volumeGain(self, value):
+        self._set_choice("volumeGain", VOLUME_GAIN, str(value), tuple(map(str, VOLUME_GAINS)))
+
+    def _get_availableVoicemodels(self):
+        return OrderedDict((value, StringParameterInfo(value, label))
+                           for value, label in (("0", _("Male")), ("1", _("Female"))))
+
+    _get_availableVoiceModels = _get_availableVoicemodels
+
+    def _get_voiceModel(self):
+        return self._voiceModel
+
+    def _set_voiceModel(self, value):
+        self._set_choice("voiceModel", GENDER, str(value), ("0", "1"))
+
     def _get_inflection(self):
         return self._inflection
 
@@ -1899,7 +1989,7 @@ class SynthDriver(BaseSynthDriver):
             synthDoneSpeaking.notify(synth=self)
 
     def _on_error(self, error):
-        log.error("ReLoq C synthesis failed", exc_info=(
+        log.error("Eloqution synthesis failed", exc_info=(
             type(error), error, error.__traceback__))
         if isinstance(error, DictionaryStartupError):
             self._show_dictionary_startup_error()
@@ -1920,11 +2010,12 @@ class SynthDriver(BaseSynthDriver):
             voice = self._voice
             rate, boost, volume = self._rate, self._rateBoost, self._volume
             wpm = self._rateWpm if self._rateInWpm else 0
+            eci = self._rateEci if self._rateInEci else None
             segment, camel, priority, segment_keys = (self._wordSegmentation, self._camelCase,
                                                        self._camelDictionaryPriority, self._wordseg_keys)
         def make_parts():
             return _parts(speechSequence, base_pitch=pitch, base_pitch_hz=pitch_hz, voice_tags=tags,
-                          base_rate=rate, base_wpm=wpm, rate_boost=boost, base_volume=volume,
+                          base_rate=rate, base_wpm=wpm, base_eci=eci, rate_boost=boost, base_volume=volume,
                           language=self._languages[language], voice=voice, languages=self._languages)
         parts = make_parts()
         with self._submit_lock:
@@ -1934,18 +2025,19 @@ class SynthDriver(BaseSynthDriver):
             # normalized. Keep its inline relative commands paired with the
             # base pitch which will precede this job in the native queue.
             if (self._pitch, self._pitchHertz if self._pitchInHertz else 0, self._voiceTags, self._selectedLanguage, self._voice,
-                self._rate, self._rateBoost, self._volume, self._rateWpm if self._rateInWpm else 0, self._wordSegmentation, self._camelCase, self._camelDictionaryPriority, self._wordseg_keys) != (pitch, pitch_hz, tags, language, voice, rate, boost, volume, wpm, segment, camel, priority, segment_keys):
+                self._rate, self._rateBoost, self._volume, self._rateWpm if self._rateInWpm else 0, self._rateEci if self._rateInEci else None, self._wordSegmentation, self._camelCase, self._camelDictionaryPriority, self._wordseg_keys) != (pitch, pitch_hz, tags, language, voice, rate, boost, volume, wpm, eci, segment, camel, priority, segment_keys):
                 pitch, tags, language, voice = self._pitch, self._voiceTags, self._selectedLanguage, self._voice
                 pitch_hz = self._pitchHertz if self._pitchInHertz else 0
                 rate, boost, volume = self._rate, self._rateBoost, self._volume
                 wpm = self._rateWpm if self._rateInWpm else 0
+                eci = self._rateEci if self._rateInEci else None
                 segment, camel, priority, segment_keys = (self._wordSegmentation, self._camelCase,
                                                            self._camelDictionaryPriority, self._wordseg_keys)
                 parts = make_parts()
             characters = sum(len(p.text) if isinstance(p, EciText) else len(p.original) if isinstance(p, EciCapitalWord) else len(p) if isinstance(p, str) else 0 for p in parts)
             protected_tags = sum(isinstance(p, EciTagCommand) for p in speechSequence)
             if characters >= 1024 or protected_tags:
-                log.info("ReLoq C queued speech: characters=%d, protected_tags=%d, rate=%d Hz, tags=%s",
+                log.info("Eloqution queued speech: characters=%d, protected_tags=%d, rate=%d Hz, tags=%s",
                     characters, protected_tags, SAMPLE_RATES[int(self._sampleRate)], tags)
             wanted = (segment, camel, not priority)
             for parameter, old, value in zip((WORD_SEGMENTATION, CAMEL_CASE, CAMEL_IGNORE_DICTIONARY), self._applied_segmentation, wanted):
@@ -1976,5 +2068,5 @@ class SynthDriver(BaseSynthDriver):
         if transport is not None and not transport.shutdown(timeout=1.5):
             # The worker still owns WavePlayer until native cancellation
             # completes. It must not be closed underneath a native callback.
-            log.warning("ReLoq C worker did not stop within 1.5 seconds")
+            log.warning("Eloqution worker did not stop within 1.5 seconds")
 

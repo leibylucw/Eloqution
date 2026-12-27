@@ -332,7 +332,7 @@ class ManagerTests(unittest.TestCase):
         own = self.source('own.dic', b'Own\tvalue\n')
         legacy = self.root / 'legacy-sources.json'
         legacy.write_text(json.dumps({'version':1,'sources':[own.record()]}))
-        settings = self.root / 'reloqCDictionaries.json'
+        settings = self.root / 'eloqutionDictionaries.json'
         cache = self.bundle / '.cache'
         manager = DictionaryManager(self.bundle, cache, lambda r,p:None, self.errors.append,
             settings_path=settings, legacy_settings=legacy)

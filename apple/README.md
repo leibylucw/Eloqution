@@ -1,6 +1,6 @@
-# ReLoq C for iOS and macOS
+# Eloqution for iOS and macOS
 
-ReLoq C runs on iPhone, iPad and Mac as a **system speech voice**. It's built
+Eloqution runs on iPhone, iPad and Mac as a **system speech voice**. It's built
 as an Audio Unit speech synthesis extension
 (`AVSpeechSynthesisProviderAudioUnit`), so VoiceOver, Spoken Content and any
 app that uses `AVSpeechSynthesizer` can select it. It uses the same C core as
@@ -13,36 +13,37 @@ the NVDA, Android, SAPI5 and Linux builds, and works offline.
 
 All 17 language variants including Central Catalan are offered, each with the eight presets Reed,
 Shelly, Bobby, Rocko, Glen, Sandy, Grandma and Grandpa. They're named, for
-example, **ReLoq Reed (American English)**.
+example, **Eloqution Reed (American English)**.
 
 ## Release packages
 
-For 2.7.0, use `reloq-c-macos-2.7.0.zip` on Mac or
-`reloq-c-ios-2.7.0-unsigned.ipa` on iPhone or iPad. The Mac app is
+For 1.0.0, use `eloqution-macos-1.0.0.zip` on Mac or
+`eloqution-ios-1.0.0-unsigned.ipa` on iPhone or iPad. The Mac app is
 ad-hoc signed and has not been notarized. The IPA requires signing.
 For shared settings and dictionaries, sign both targets with the
 same App Group as described under [Signing](#signing).
 
 ## Use it as a system voice
 
-1. Install and open the **ReLoq C** app once. Opening it registers the voices.
+1. Install and open the **Eloqution** app once. Opening it registers the voices.
 2. On **iPhone or iPad**, go to *Settings → Accessibility → VoiceOver →
    Speech → Voice* (or *Spoken Content → Voices*). Choose a language, then
-   choose a ReLoq voice.
+   choose an Eloqution voice.
 3. On **Mac**, go to *System Settings → Accessibility → Spoken Content →
    System voice → Manage Voices*. For VoiceOver, use *VoiceOver Utility →
    Speech*.
 
 ## Settings
 
-The ReLoq C app has the same settings as the Android app. Changes are saved
+The Eloqution app has the same speech settings, names and defaults as the NVDA
+add-on, and both share one version and build number. Changes are saved
 immediately, and the next utterance uses them.
 
 - **Voice settings**
   - Speed follows VoiceOver and apps, with an optional rate boost, or is
     set by hand as ECI speed (0–250) or words per minute.
-  - **Use universal speech rate** (off by default) puts a VoiceOver percentage
-    on ReLoq's own 0–100 scale, so the same rate sounds the same on every
+  - **Use universal speech rate** (on by default) puts a VoiceOver percentage
+    on Eloqution's own 0–100 scale, so the same rate sounds the same on every
     platform that supports it, including the NVDA add-on. Set rate boost the
     same way everywhere. It also applies to Spoken Content and apps, whose
     normal rate becomes 50 (ECI 95 instead of 55). The conversion relies on
@@ -54,8 +55,8 @@ immediately, and the next utterance uses them.
     hertz), inflection, volume, voice model, head size, roughness and
     breathiness. Each voice can be reset to its defaults.
 - **Output and reading**: sample rate (8–48 kHz), mellow mode, pause
-  shortening, abbreviation dictionary, phrase prediction, native question
-  melody, compound and CamelCase splitting, ECI tags, and the original 5 ms
+  shortening, abbreviation dictionary, phrase prediction, original question
+  intonation, splitting of unfamiliar English and camel-case words, ECI tags, and the original 5 ms
   acoustic timing per language.
 - **Equalizer**: Balanced, Warm, Bright, Smooth or custom bass, midrange and
   treble (±12 dB). There are also five advanced peaking filters, each with
@@ -115,8 +116,8 @@ Requirements: macOS with Xcode 15 or later, and
 ```sh
 cd apple
 ./build-core.sh            # builds build/apple/ReLoq.xcframework
-xcodegen generate          # creates ReLoq.xcodeproj
-open ReLoq.xcodeproj
+xcodegen generate          # creates Eloqution.xcodeproj
+open Eloqution.xcodeproj
 ```
 
 `build-core.sh` compiles the C core for every Apple platform, which takes a
@@ -125,7 +126,7 @@ XCFramework before it runs any build script, so it can't create it itself.
 After that, every build runs the script again, and it rebuilds the core only
 when files in `src/`, `include/` or `vendor/openevv61/` change.
 
-Select the **ReLoq_iOS** or **ReLoq_macOS** scheme and run.
+Select the **Eloqution_iOS** or **Eloqution_macOS** scheme and run.
 
 ### VoiceOver without a shared App Group
 
@@ -134,12 +135,12 @@ your changes to the common container. Check the App Group on both targets
 first. If your signing service cannot provide one, you can prepare a copy
 of the unsigned release with fixed voice settings on your iPhone or iPad.
 
-1. Install ReLoq 2.6.2 or later, keep the original unsigned IPA in Files
+1. Install Eloqution, keep the original unsigned IPA in Files
    and use the app preview to adjust your voice.
 2. Choose **Save IPA with settings** below the warning or under **Back up
    and restore settings**. Select the fresh unsigned IPA from this release.
-3. Save the new IPA under its own name. Sign it with the ReLoqVoices
-   extension included, then install it. Select the matching ReLoq voice
+3. Save the new IPA under its own name. Sign it with the EloqutionVoices
+   extension included, then install it. Select the matching Eloqution voice
    in VoiceOver and compare it with the preview.
 
 The app works locally. The new IPA contains your settings, so keep it
@@ -165,11 +166,11 @@ both targets include the shared App Group.
 When re-signing an IPA, include the extension. Keep the same authorized
 App Group in both profiles and in both ReLoqAppGroup plist values. If the
 signer replaces the app ID, the app and extension also try group.<new app ID>
-when the configured container is unavailable. ReLoq displays a warning
+when the configured container is unavailable. Eloqution displays a warning
 on the home screen if the app cannot publish its settings. A successful
 preview alone cannot verify the extension's permissions.
 
-For a VoiceOver check after upgrading, open ReLoq once. Choose the same
+For a VoiceOver check after upgrading, open Eloqution once. Choose the same
 language and preset in the app and VoiceOver, for example American English
 Reed. Change head size to 25 and breathiness to 65, then move focus to
 another item in VoiceOver. Compare 8 and 22.05 kHz and compare Never
@@ -184,10 +185,10 @@ and runs the native ECI smoke test and a Swift engine and SSML smoke test on
 macOS. It then builds the apps for macOS, iOS devices and the iOS Simulator,
 and uploads three things:
 
-- `ReLoq-C-macOS.zip`: the macOS app, ad-hoc signed.
-- `ReLoq-C-iOS-unsigned.ipa`: an unsigned iOS app for re-signing with your
+- `Eloqution-macOS.zip`: the macOS app, ad-hoc signed.
+- `Eloqution-iOS-unsigned.ipa`: an unsigned iOS app for re-signing with your
   own certificate, for example with a sideloading tool.
-- The generated `ReLoq.xcodeproj`.
+- The generated `Eloqution.xcodeproj`.
 
 ## Layout
 

@@ -7,7 +7,7 @@ UI language, independently of the language spoken by the synthesizer.
 GNU gettext (`msgfmt`, `xgettext`, `msgmerge`, and optionally `msginit`) is needed
 to build or update translations. It is not needed on the user's NVDA system.
 
-The English template is `synth/locale/reloqC.pot`. Each translation belongs in
+The English template is `synth/locale/eloqution.pot`. Each translation belongs in
 `synth/locale/<language>/LC_MESSAGES/nvda.po`, using NVDA locale names such as
 `de`, `fr` or `pt_BR`. German is currently included. An absent catalog or missing
 message falls back to the English source text.
@@ -16,7 +16,7 @@ From the project root, update the template after changing UI strings:
 
 ```sh
 python3 addon/build_translations.py --update-template
-msgmerge --update --backup=none addon/synth/locale/de/LC_MESSAGES/nvda.po addon/synth/locale/reloqC.pot
+msgmerge --update --backup=none addon/synth/locale/de/LC_MESSAGES/nvda.po addon/synth/locale/eloqution.pot
 ```
 
 To start another language, create its `LC_MESSAGES` directory and initialize its
@@ -24,7 +24,7 @@ PO file with `msginit`, for example:
 
 ```sh
 mkdir -p addon/synth/locale/fr/LC_MESSAGES
-msginit --no-translator --locale=fr --input=addon/synth/locale/reloqC.pot --output-file=addon/synth/locale/fr/LC_MESSAGES/nvda.po
+msginit --no-translator --locale=fr --input=addon/synth/locale/eloqution.pot --output-file=addon/synth/locale/fr/LC_MESSAGES/nvda.po
 ```
 
 Edit the `msgstr` translations and metadata, preserving parameters and appropriate

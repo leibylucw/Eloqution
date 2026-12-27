@@ -9,7 +9,8 @@ import threading
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 
-RELEASES = "https://api.github.com/repos/hozosch/Reloq-C/releases?per_page=30"
+REPOSITORY = "leibylucw/Eloqution"
+RELEASES = f"https://api.github.com/repos/{REPOSITORY}/releases?per_page=30"
 LIMIT = 128 * 1024 * 1024
 
 
@@ -17,7 +18,7 @@ def package_pattern(platform):
     """Release asset names for one package platform: x64 (Windows), linux-x64 or linux-arm64 (Linda)."""
     if platform not in ("x64", "linux-x64", "linux-arm64"):
         raise ValueError("unknown package platform")
-    return re.compile(rf"reloq-c-synth-{platform}-(\d+\.\d+\.\d+)\.nvda-addon\Z")
+    return re.compile(rf"eloqution-synth-{platform}-(\d+\.\d+\.\d+)\.nvda-addon\Z")
 
 
 def installed_platform():
@@ -38,7 +39,7 @@ def installed_platform():
 
 
 PACKAGE = package_pattern(installed_platform())
-BUILD_MARKER = re.compile(r"(?m)^<!-- ReLoq-C build:([1-9]\d{0,11}) -->$")
+BUILD_MARKER = re.compile(r"(?m)^<!-- Eloqution build:([1-9]\d{0,11}) -->$")
 MAX_BUILD_EPOCH = 253402300799
 
 
@@ -72,6 +73,16 @@ def installed_build_epoch():
         metadata = json.loads((Path(__file__).resolve().parents[2] / 'doc/source.json').read_text(encoding='utf8'))
         value = metadata.get('build_epoch')
         return value if type(value) is int and 0 < value <= MAX_BUILD_EPOCH else 0
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0
+
+
+def installed_build_number():
+    """The build number this package shares with the iOS and Mac app."""
+    try:
+        metadata = json.loads((Path(__file__).resolve().parents[2] / 'doc/source.json').read_text(encoding='utf8'))
+        value = metadata.get('build_number')
+        return value if type(value) is int and value > 0 else 0
     except (OSError, ValueError, TypeError, AttributeError):
         return 0
 
@@ -119,7 +130,7 @@ def select(releases, installed, installed_revision=0):
                 raise ValueError("Update metadata is missing its download or SHA-256 checksum")
             parts = urlsplit(url)
             if (parts.scheme != 'https' or parts.netloc != 'github.com' or parts.query or parts.fragment
-                    or not parts.path.startswith('/hozosch/Reloq-C/releases/download/')
+                    or not parts.path.startswith(f'/{REPOSITORY}/releases/download/')
                     or unquote(parts.path.rsplit('/', 1)[-1]) != name):
                 raise ValueError("Invalid package download URL")
             if type(size) is not int or not 0 < size <= LIMIT:
@@ -147,7 +158,7 @@ def select(releases, installed, installed_revision=0):
 
 
 def _request(url):
-    return Request(url, headers={'User-Agent': 'ReLoq-C-updater', 'Accept': 'application/vnd.github+json'})
+    return Request(url, headers={'User-Agent': 'Eloqution-updater', 'Accept': 'application/vnd.github+json'})
 
 
 def check(installed, *, fetch=urlopen, installed_revision=None):
@@ -161,7 +172,7 @@ def check(installed, *, fetch=urlopen, installed_revision=None):
 
 def download(update, directory, *, fetch=urlopen):
     # A candidate can also be supplied by a caller; validate it before I/O.
-    body = f'<!-- ReLoq-C build:{update.build_epoch} -->' if update.build_epoch else ''
+    body = f'<!-- Eloqution build:{update.build_epoch} -->' if update.build_epoch else ''
     validated = select([{'body': body, 'assets': [dict(name=update.name, browser_download_url=update.url,
         size=update.size, digest='sha256:' + update.sha256)]}], '0.0.0')
     if validated != update:
@@ -197,7 +208,7 @@ class AutomaticUpdates:
     def start(self):
         if self.thread is not None:
             return
-        self.thread = threading.Thread(target=self._run, name='ReLoq automatic updates', daemon=True)
+        self.thread = threading.Thread(target=self._run, name='Eloqution automatic updates', daemon=True)
         self.thread.start()
 
     def _run(self):

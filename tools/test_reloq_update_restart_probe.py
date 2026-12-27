@@ -16,12 +16,12 @@ class ProbeTest(unittest.TestCase):
     def test_offline_probe_makes_clean_update_then_restores_updater(self):
         for platform in ('win32', 'linux'):
             with self.subTest(platform=platform), tempfile.TemporaryDirectory() as td:
-                root = Path(td) / 'reloqC'
+                root = Path(td) / 'eloqution'
                 plugins = root / 'globalPlugins'
                 plugins.mkdir(parents=True)
                 # Test CRLF explicitly on both hosts, as well as the platform's
                 # normal line endings in the rest of the installed package.
-                (root / 'manifest.ini').write_bytes(b'name = "reloqC"\r\nversion = "2.1.4-dev25"\r\n')
+                (root / 'manifest.ini').write_bytes(b'name = "eloqution"\r\nversion = "2.1.4-dev25"\r\n')
                 (root / 'engine.bin').write_bytes(b'unchanged engine')
                 (plugins / 'reloqUpdateRestartProbe.py').write_text('temporary helper')
                 cache = plugins / '__pycache__'
@@ -49,9 +49,9 @@ class ProbeTest(unittest.TestCase):
                 wx.CallAfter = lambda f, *args: f(*args)
                 settings = types.ModuleType('gui.settingsDialogs')
                 settings.NVDASettingsDialog = object
-                plugin = types.ModuleType('globalPlugins.reloqCDictionaries')
+                plugin = types.ModuleType('globalPlugins.eloqutionDictionaries')
                 plugin.EloquenceSettingsPanel = object
-                adapter = types.ModuleType('synthDrivers.reloqC')
+                adapter = types.ModuleType('synthDrivers.eloqution')
                 original_check = lambda installed: None
                 original_download = lambda update, directory: None
                 updates = types.SimpleNamespace(check=original_check, download=original_download)
@@ -61,8 +61,8 @@ class ProbeTest(unittest.TestCase):
                 modules = {'globalPluginHandler': host, 'gui': gui, 'gui.settingsDialogs': settings,
                            'wx': wx, 'languageHandler': language,
                            'globalPlugins': types.ModuleType('globalPlugins'),
-                           'globalPlugins.reloqCDictionaries': plugin,
-                           'synthDrivers': types.ModuleType('synthDrivers'), 'synthDrivers.reloqC': adapter}
+                           'globalPlugins.eloqutionDictionaries': plugin,
+                           'synthDrivers': types.ModuleType('synthDrivers'), 'synthDrivers.eloqution': adapter}
                 with patch.dict(sys.modules, modules), patch.object(sys, 'platform', platform):
                     spec = importlib.util.spec_from_file_location('reloq_update_restart_probe_test', SOURCE)
                     module = importlib.util.module_from_spec(spec)
@@ -79,7 +79,7 @@ class ProbeTest(unittest.TestCase):
                     self.assertEqual(updates.check, original_check)
                     self.assertEqual(updates.download, original_download)
                     expected = 'linux-x64' if platform == 'linux' else 'x64'
-                    self.assertEqual(package.name, f'reloq-c-synth-{expected}-2.1.4-dev26.nvda-addon')
+                    self.assertEqual(package.name, f'eloqution-synth-{expected}-2.1.4-dev26.nvda-addon')
                     with zipfile.ZipFile(package) as archive:
                         self.assertIsNone(archive.testzip())
                         self.assertIn(b'version = "2.1.4-dev26"', archive.read('manifest.ini'))

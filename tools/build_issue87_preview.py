@@ -66,9 +66,9 @@ def main():
         raise ValueError('Unexpected source version')
     changes = {
         'manifest.ini': manifest.replace(b'version = "2.4.1"', b'version = "2.4.1-dev7"'),
-        'globalPlugins/reloqCDictionaries/__init__.py': (ROOT / 'addon/synth/globalPlugins/reloqCDictionaries/__init__.py').read_bytes(),
+        'globalPlugins/eloqutionDictionaries/__init__.py': (ROOT / 'addon/synth/globalPlugins/eloqutionDictionaries/__init__.py').read_bytes(),
         'globalPlugins/reloqUpdateOfferPreview.py': (ROOT / 'tools/reloq_update_offer_preview.py').read_bytes(),
-        'synthDrivers/reloqC/_reloq_updates.py': (ROOT / 'nvda/_reloq_updates.py').read_bytes(),
+        'synthDrivers/eloqution/_reloq_updates.py': (ROOT / 'nvda/_reloq_updates.py').read_bytes(),
         'doc/en/readme.html': (ROOT / 'addon/synth/doc/en/readme.html').read_bytes(),
         'doc/de/readme.html': (ROOT / 'addon/synth/doc/de/readme.html').read_bytes(),
         'doc/source.json': (json.dumps({'source_commit': args.source_commit,
@@ -77,8 +77,8 @@ def main():
             'offline_update_dialog_preview': True}, indent=2) + '\n').encode('utf8'),
     }
     messages = set()
-    for name in ('addon/synth/synthDrivers/reloqC/__init__.py',
-                 'addon/synth/globalPlugins/reloqCDictionaries/__init__.py',
+    for name in ('addon/synth/synthDrivers/eloqution/__init__.py',
+                 'addon/synth/globalPlugins/eloqutionDictionaries/__init__.py',
                  'nvda/_reloq_languages.py', 'addon/build_translations.py'):
         for node in ast.walk(ast.parse((ROOT / name).read_text(encoding='utf8'))):
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and
@@ -98,7 +98,7 @@ def main():
     with zipfile.ZipFile(args.baseline) as old:
         if old.testzip() is not None or len(set(old.namelist())) != len(old.namelist()):
             raise ValueError('Baseline is corrupt')
-        if json.loads(old.read('synthDrivers/reloqC/communityDictionaries/manifest.json'))['commit'] != '4c8fcd904eaa810a1e57e4837b626262313c3d69':
+        if json.loads(old.read('synthDrivers/eloqution/communityDictionaries/manifest.json'))['commit'] != '4c8fcd904eaa810a1e57e4837b626262313c3d69':
             raise ValueError('Unexpected dictionary snapshot')
         with zipfile.ZipFile(args.output, 'w') as new:
             for entry in old.infolist():
@@ -108,7 +108,7 @@ def main():
     with zipfile.ZipFile(args.output) as result, zipfile.ZipFile(args.baseline) as old:
         if result.testzip() is not None or len(set(result.namelist())) != len(result.namelist()):
             raise ValueError('Preview is corrupt')
-        if result.read('synthDrivers/reloqC/eci.dll') != old.read('synthDrivers/reloqC/eci.dll'):
+        if result.read('synthDrivers/eloqution/eci.dll') != old.read('synthDrivers/eloqution/eci.dll'):
             raise ValueError('The listening-tested engine changed')
     print(args.output, hashlib.sha256(args.output.read_bytes()).hexdigest())
 

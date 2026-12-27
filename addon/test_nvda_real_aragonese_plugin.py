@@ -43,13 +43,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             import speech
             from speech.commands import CharacterModeCommand
             import synthDriverHandler
-            import synthDrivers.reloqC as reloq
+            import synthDrivers.eloqution as reloq
             self.speech = speech
             self.character_mode = CharacterModeCommand
             nvwave.WavePlayer = self.player
             reloq.SynthDriver._make_player = staticmethod(self.player)
             speech.cancelSpeech()
-            if not synthDriverHandler.setSynth('reloqC'):
+            if not synthDriverHandler.setSynth('eloqution'):
                 raise RuntimeError('could not select ReLoq C')
             self.synth = synthDriverHandler.getSynth()
             if 'an_ES' not in self.synth.availableLanguages:

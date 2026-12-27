@@ -79,7 +79,7 @@ struct DictionaryView: View {
             } header: {
                 Text("Personal dictionaries")
             } footer: {
-                Text("Import a native .dic file with a tab between each word and its pronunciation. ReLoq keeps one copy per language and type. Personal entries take priority and remain active when shared dictionaries are off.")
+                Text("Import a native .dic file with a tab between each word and its pronunciation. Eloqution keeps one copy per language and type. Personal entries take priority and remain active when shared dictionaries are off.")
             }
             if busy { ProgressView() }
             if !status.isEmpty { Text(status) }

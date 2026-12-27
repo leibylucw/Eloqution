@@ -1,7 +1,7 @@
-// The ReLoq C speech synthesis provider for iOS and macOS.
+// The Eloqution speech synthesis provider for iOS and macOS.
 //
 // The system creates this Audio Unit when an app, VoiceOver or Spoken
-// Content selects a ReLoq voice. Each request is synthesized on a
+// Content selects an Eloqution voice. Each request is synthesized on a
 // background queue while the render block hands over audio as it's produced.
 //
 // ReLoq C
@@ -103,7 +103,7 @@ public final class ReLoqAudioUnit: AVSpeechSynthesisProviderAudioUnit {
     private let outputBus: AUAudioUnitBus
     private var busArray: AUAudioUnitBusArray!
     private let stream = ReLoqPCMStream()
-    private let queue = DispatchQueue(label: "org.reloq.tts.synthesis", qos: .userInteractive)
+    private let queue = DispatchQueue(label: "io.github.leibylucw.eloqution.synthesis", qos: .userInteractive)
     private let engine: ReLoqEngine
 
     public override init(componentDescription: AudioComponentDescription,
@@ -139,7 +139,7 @@ public final class ReLoqAudioUnit: AVSpeechSynthesisProviderAudioUnit {
                     supportedLanguages: [language.locale])
                 voice.gender = preset.gender == 0 ? .male : .female
                 voice.age = preset.name.hasPrefix("Grand") ? 70 : (preset.name == "Bobby" ? 10 : 35)
-                voice.version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.7.0"
+                voice.version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
                 voices.append(voice)
             }
         }

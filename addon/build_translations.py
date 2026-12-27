@@ -27,7 +27,7 @@ def N_(message: str) -> str:
 # Mark manifest messages for xgettext as well as validating the English base.
 MANIFEST_MESSAGES = {
     # Translators: Add-on name shown in NVDA's add-on manager.
-    "summary": N_("ReLoq C"),
+    "summary": N_("Eloqution"),
     # Translators: Add-on description; this refers to the spoken language.
     "description": N_("Native C synthesizer with sixteen language variants at 8 to 48 kHz, including Central Catalan, Aragonese, Japanese, Korean, Chinese and Greek."),
 }
@@ -66,16 +66,16 @@ def translation_entries() -> dict[str, bytes]:
 
 def update_template() -> Path:
     values = manifest_values()
-    output = SOURCE / "locale" / "reloqC.pot"
+    output = SOURCE / "locale" / "eloqution.pot"
     output.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([
         "xgettext", "--language=Python", "--from-code=UTF-8",
         "--keyword=_", "--keyword=N_", "--add-comments=Translators:",
-        "--package-name=ReLoq C", "--package-version=" + values["version"],
+        "--package-name=Eloqution", "--package-version=" + values["version"],
         "--output=" + str(output),
-        "addon/synth/synthDrivers/reloqC/__init__.py",
+        "addon/synth/synthDrivers/eloqution/__init__.py",
         "nvda/_reloq_languages.py", "addon/build_translations.py",
-        "addon/synth/globalPlugins/reloqCDictionaries/__init__.py",
+        "addon/synth/globalPlugins/eloqutionDictionaries/__init__.py",
     ], cwd=ROOT, check=True)
     return output
 

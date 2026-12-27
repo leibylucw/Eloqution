@@ -1,12 +1,12 @@
-# German translation of the ReLoq C NVDA add-on.
+# German translation of the Eloqution NVDA add-on.
 # The source language of the interface is English.
 msgid ""
 msgstr ""
-"Project-Id-Version: ReLoq C 1.1.3\n"
+"Project-Id-Version: Eloqution 1.1.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-12 22:55+0300\n"
 "PO-Revision-Date: 2026-10-12 00:00+0000\n"
-"Last-Translator: ReLoq C port project\n"
+"Last-Translator: Eloqution port project\n"
 "Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -120,76 +120,76 @@ msgid "NVDA dictionary removal failed: %s"
 msgstr "Entfernen des NVDA-Wörterbuchs fehlgeschlagen: %s"
 
 #. Translators: Name in NVDA's synthesizer selection dialog.
-#: addon/synth/synthDrivers/reloqC/__init__.py:161
-msgid "ReLoq C"
-msgstr "ReLoq C"
+#: addon/synth/synthDrivers/eloqution/__init__.py:161
+msgid "Eloqution"
+msgstr "Eloqution"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:165
+#: addon/synth/synthDrivers/eloqution/__init__.py:165
 msgid "&Language"
 msgstr "&Sprache"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:172
+#: addon/synth/synthDrivers/eloqution/__init__.py:172
 msgid "&Head size"
 msgstr "Kopf&größe"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:173
+#: addon/synth/synthDrivers/eloqution/__init__.py:173
 msgid "Rou&ghness"
 msgstr "&Rauigkeit"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:174
+#: addon/synth/synthDrivers/eloqution/__init__.py:174
 msgid "&Breathiness"
 msgstr "&Behauchtheit"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:175
+#: addon/synth/synthDrivers/eloqution/__init__.py:175
 msgid "Process &ECI tags"
 msgstr "ECI-&Tags verarbeiten"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:176
+#: addon/synth/synthDrivers/eloqution/__init__.py:176
 msgid "Shorten pa&uses"
 msgstr "&Pausen verkürzen"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:177
+#: addon/synth/synthDrivers/eloqution/__init__.py:177
 msgid "&Sample rate"
 msgstr "&Abtastrate"
 
 #. Translators: Audio sample rates; localize the decimal separator.
-#: addon/synth/synthDrivers/reloqC/__init__.py:242
+#: addon/synth/synthDrivers/eloqution/__init__.py:242
 msgid "8 kHz"
 msgstr "8 kHz"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:242
+#: addon/synth/synthDrivers/eloqution/__init__.py:242
 msgid "11.025 kHz"
 msgstr "11,025 kHz"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:242
+#: addon/synth/synthDrivers/eloqution/__init__.py:242
 msgid "16 kHz"
 msgstr "16 kHz"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:242
+#: addon/synth/synthDrivers/eloqution/__init__.py:242
 msgid "22.05 kHz"
 msgstr "22,05 kHz"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:243
+#: addon/synth/synthDrivers/eloqution/__init__.py:243
 msgid "32 kHz"
 msgstr "32 kHz"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:243
+#: addon/synth/synthDrivers/eloqution/__init__.py:243
 msgid "44.1 kHz"
 msgstr "44,1 kHz"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:243
+#: addon/synth/synthDrivers/eloqution/__init__.py:243
 msgid "48 kHz"
 msgstr "48 kHz"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:300
+#: addon/synth/synthDrivers/eloqution/__init__.py:300
 msgid "Never"
 msgstr "Nie"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:300
+#: addon/synth/synthDrivers/eloqution/__init__.py:300
 msgid "Only at text end"
 msgstr "Nur am Textende"
 
-#: addon/synth/synthDrivers/reloqC/__init__.py:300
+#: addon/synth/synthDrivers/eloqution/__init__.py:300
 msgid "Always"
 msgstr "Immer"
 
@@ -242,8 +242,8 @@ msgstr "Persisch"
 msgid "Persian (Pinglish)"
 msgstr "Persisch (Pinglish)"
 
-msgid "ReLoq C: Persian and Pinglish test"
-msgstr "ReLoq C: Persisch- und Pinglish-Test"
+msgid "Eloqution: Persian and Pinglish test"
+msgstr "Eloqution: Persisch- und Pinglish-Test"
 
 msgid "Test build with Persian and Pinglish."
 msgstr "Testversion mit Persisch und Pinglish."
@@ -283,8 +283,8 @@ msgstr "Männlich 4"
 
 #. Translators: Add-on name shown in NVDA's add-on manager.
 #: addon/build_translations.py:30
-msgid "ReLoq C: fifteen language variants"
-msgstr "ReLoq C: fünfzehn Sprachvarianten"
+msgid "Eloqution: fifteen language variants"
+msgstr "Eloqution: fünfzehn Sprachvarianten"
 
 #. Translators: Add-on description; this refers to the spoken language.
 #: addon/build_translations.py:32
@@ -336,12 +336,12 @@ msgstr "Zentralkatalanisch"
 msgid "Aragonese"
 msgstr "Aragonesisch"
 
-#: synthDrivers/reloqC/__init__.py
+#: synthDrivers/eloqution/__init__.py
 msgid "Use &community pronunciation dictionaries"
 msgstr "&Gemeinschaftswörterbücher für die Aussprache verwenden"
 
-msgid "ReLoq C pronunciation dictionaries"
-msgstr "ReLoq C: Aussprachewörterbücher"
+msgid "Eloqution pronunciation dictionaries"
+msgstr "Eloqution: Aussprachewörterbücher"
 
 msgid "&Own dictionary files (later files take priority):"
 msgstr "Eigene &Wörterbuchdateien (spätere Dateien haben Vorrang):"
@@ -424,11 +424,11 @@ msgstr "Wörterbücher aktualisiert. Community-Stand: %s"
 msgid "Own dictionaries updated."
 msgstr "Eigene Wörterbücher aktualisiert."
 
-msgid "ReLoq C pronunciation &dictionaries…"
-msgstr "ReLoq C: Aussprache&wörterbücher…"
+msgid "Eloqution pronunciation &dictionaries…"
+msgstr "Eloqution: Aussprache&wörterbücher…"
 
-msgid "Select ReLoq C as the synthesizer first."
-msgstr "Bitte zuerst ReLoq C als Sprachausgabe auswählen."
+msgid "Select Eloqution as the synthesizer first."
+msgstr "Bitte zuerst Eloqution als Sprachausgabe auswählen."
 
 msgid "Pronunciation dictionaries"
 msgstr "Aussprachewörterbücher"
@@ -442,7 +442,7 @@ msgstr "Wörterbücher &jetzt aktualisieren"
 msgid "Wait for the dictionary update to finish."
 msgstr "Bitte warten, bis die Wörterbuchaktualisierung abgeschlossen ist."
 
-#: addon/synth/globalPlugins/reloqCDictionaries/__init__.py
+#: addon/synth/globalPlugins/eloqutionDictionaries/__init__.py
 msgid "Open dictionary &folder"
 msgstr "Wörterbuch&ordner öffnen"
 
@@ -638,8 +638,8 @@ msgstr "Bandbreite des Equalizer-Filters"
 msgid "Automatically check for add-on updates"
 msgstr "Automatisch nach Add-on-Updates suchen"
 
-msgid "ReLoq C version %s is available. Download and install it?"
-msgstr "ReLoq C Version %s ist verfügbar. Herunterladen und installieren?"
+msgid "Eloqution version %s is available. Download and install it?"
+msgstr "Eloqution Version %s ist verfügbar. Herunterladen und installieren?"
 
 msgid "Give dictionaries priority over camel case"
 msgstr "Wörterbucheinträge haben Vorrang"
@@ -724,3 +724,30 @@ msgstr "Pausen auf Standard zurücksetzen"
 
 msgid "Pause durations reset. Choose Apply or OK to save."
 msgstr "Pausen zurückgesetzt. Mit Übernehmen oder OK speichern."
+
+msgid "Volume gain"
+msgstr "Lautstärkeverstärkung"
+
+msgid "Voice model"
+msgstr "Stimmmodell"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Male"
+msgstr "Männlich"
+
+msgid "Female"
+msgstr "Weiblich"
+
+msgid "Use a fixed E&CI speed"
+msgstr "Feste E&CI-Geschwindigkeit verwenden"
+
+msgid "ECI speed (0–250):"
+msgstr "ECI-Geschwindigkeit (0–250):"
+
+msgid "Fixed ECI speed off; using the normal rate scale."
+msgstr "Feste ECI-Geschwindigkeit deaktiviert; normale Geschwindigkeitsskala wird verwendet."
+
+msgid "%s (build %s)"
+msgstr "%s (Build %s)"

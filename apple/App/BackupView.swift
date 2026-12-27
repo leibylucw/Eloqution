@@ -63,7 +63,7 @@ struct BackupView: View {
         .formStyle(.grouped)
         #endif
         .fileExporter(isPresented: $exporting, document: document, contentType: .json,
-                      defaultFilename: "ReLoq-settings.json") { result in
+                      defaultFilename: "Eloqution-settings.json") { result in
             switch result {
             case .success: report("Settings exported.")
             case .failure: report("The settings could not be exported.")
@@ -80,10 +80,10 @@ struct BackupView: View {
                 store.settings = try ReLoqSettings.imported(Data(contentsOf: url))
                 report("Settings imported.")
             } catch {
-                report("This file doesn't contain ReLoq C settings.")
+                report("This file doesn't contain Eloqution settings.")
             }
         }
-        .confirmationDialog("Reset all ReLoq C settings to their defaults?",
+        .confirmationDialog("Reset all Eloqution settings to their defaults?",
                             isPresented: $confirmingReset, titleVisibility: .visible) {
             Button("Reset all settings", role: .destructive) {
                 store.settings = ReLoqSettings()

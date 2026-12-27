@@ -37,7 +37,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def setup(self):
         try:
             import api, config, nvwave, speech, synthDriverHandler
-            import synthDrivers.reloqC as reloq
+            import synthDrivers.eloqution as reloq
             from config.featureFlag import FeatureFlag
             from config.featureFlagEnums import SayAllReadingUnitFlag
             from speech.sayAll import CURSOR, SayAllHandler
@@ -47,7 +47,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             nvwave.WavePlayer=self.player
             reloq.SynthDriver._make_player=staticmethod(self.player)
             speech.cancelSpeech()
-            if not synthDriverHandler.setSynth('reloqC'): raise RuntimeError('synth selection failed')
+            if not synthDriverHandler.setSynth('eloqution'): raise RuntimeError('synth selection failed')
             self.synth=synthDriverHandler.getSynth()
             self.synth.language='de_DE'
             original=self.synth._transport.submit

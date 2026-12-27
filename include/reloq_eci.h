@@ -168,6 +168,9 @@ enum {
     RELOQ_ECI_NUMBER_READING = 0x1039,
     RELOQ_ECI_DIGIT_THRESHOLD = 0x103a, /* 1..20, default 5 */
     RELOQ_ECI_READ_EMOJI = 0x103b, /* 0 skip emoji, 1 read (default) */
+    /* Extra output gain in dB, 0 (default, off) to 12, with a peak limiter.
+     * Applied last. Sample counts and index positions are unchanged. */
+    RELOQ_ECI_VOLUME_GAIN = 0x103c,
     /* Custom phrase pauses, 0..5000 ms at ECI speed 50. The current word
      * supplies the duration factor. RELOQ_ECI_PAUSE_NATIVE (default) keeps
      * each original pause. Explicit breaks are independent of this policy.

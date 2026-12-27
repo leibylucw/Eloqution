@@ -49,7 +49,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             import speech
             import speechDictHandler
             import synthDriverHandler
-            import synthDrivers.reloqC as reloq
+            import synthDrivers.eloqution as reloq
             self.speech, self.config, self.symbols = speech, config, characterProcessing
             self.FeatureFlag, self.BoolFlag = FeatureFlag, BoolFlag
             self.builtin = next(d.dictionary for d in speechDictHandler.listAvailableSpeechDictDefinitions()
@@ -60,7 +60,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             nvwave.WavePlayer = self.player
             reloq.SynthDriver._make_player = staticmethod(self.player)
             speech.cancelSpeech()
-            if not synthDriverHandler.setSynth('reloqC'):
+            if not synthDriverHandler.setSynth('eloqution'):
                 raise RuntimeError('could not select ReLoq C')
             self.synth = synthDriverHandler.getSynth()
             own_native = RESULT.parent / 'boundary-native-DEU.dic'

@@ -221,7 +221,7 @@ def main():
         'Autounfall, Bürouhr, Fotouhr und Kontouhr.']
     texts += ['NVDA Menü', 'USB Menü', 'PDF Menü', 'NVDA Menü öffnen.',
         'Backhaus, Bankhaus, Rückhalt und Wegheben.',
-        'reloq-c-synth-experimental-x64-0.2.51.nvda-addon',
+        'eloqution-synth-experimental-x64-0.2.51.nvda-addon',
         'synth-experimental, c-synth-experimental und experimental.',
         'Pilot, Piloten, Dialog, Logon und Addon.',
         'Kontrolle, Kontakt, Instanz und Synthese.']

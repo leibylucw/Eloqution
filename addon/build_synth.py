@@ -36,6 +36,14 @@ def addon_version(manifest: Path = SOURCE / "manifest.ini") -> str:
         raise ValueError(f"invalid or ambiguous NVDA version: {manifest}")
     return matches[0]
 
+def build_number(project: Path = ROOT / "apple" / "project.yml") -> int:
+    """The one build number, shared with the iOS and Mac app."""
+    matches = re.findall(r"^ +CURRENT_PROJECT_VERSION: ([1-9]\d*)$", project.read_text(encoding="utf-8"), re.M)
+    if len(matches) != 1:
+        raise ValueError(f"invalid or ambiguous build number: {project}")
+    return int(matches[0])
+
+
 # Package platform: (release asset tag, library entry name, library check, build).
 PLATFORMS = {
     "windows": ("x64", "eci.dll", assert_x64_pe, "make -C eci windows-x64"),
@@ -58,7 +66,7 @@ RELEASE_GLIBC = (2, 35)
 def addon_output(version: str, platform: str = "windows") -> Path:
     if not re.fullmatch(r"\d+\.\d+\.\d+(?:-(?:dev|rc)\d+)?", version):
         raise ValueError("invalid NVDA package version")
-    return ROOT / "dist" / f"reloq-c-synth-{PLATFORMS[platform][0]}-{version}.nvda-addon"
+    return ROOT / "dist" / f"eloqution-synth-{PLATFORMS[platform][0]}-{version}.nvda-addon"
 
 DEFAULT_OUTPUT = addon_output(addon_version())
 RLEX_HEADER = b"RELOQ-DE-SPR-1\n"
@@ -109,11 +117,12 @@ def make_entries(dll_path: Path, platform: str = "windows") -> dict[str, bytes]:
         print("warning: libreloq_eci.so needs glibc " + ".".join(map(str, glibc_floor(dll))) +
               "; release packages are built against glibc 2.35 or older", file=sys.stderr)
     entries = {}
+    metadata = {"build_number": build_number()}
     revision = os.environ.get("GITHUB_SHA", "")
     if re.fullmatch(r"[0-9a-f]{40}", revision):
-        metadata = {
+        metadata |= {
             "source_commit": revision,
-            "source_url": "https://github.com/hozosch/Reloq-C/tree/" + revision,
+            "source_url": "https://github.com/leibylucw/Eloqution/tree/" + revision,
             "build": build_command,
         }
         stamp = os.environ.get("RELOQ_BUILD_EPOCH", "")
@@ -121,17 +130,17 @@ def make_entries(dll_path: Path, platform: str = "windows") -> dict[str, bytes]:
             if not re.fullmatch(r"[1-9]\d{0,11}", stamp) or int(stamp) > 253402300799:
                 raise ValueError("invalid build timestamp")
             metadata["build_epoch"] = int(stamp)
-        entries["doc/source.json"] = (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
+    entries["doc/source.json"] = (json.dumps(metadata, indent=2) + "\n").encode("utf-8")
     for name in (
         "manifest.ini",
         "doc/de/readme.html",
         "doc/en/readme.html",
-        "synthDrivers/reloqC/__init__.py",
-        "synthDrivers/reloqC/_speech_tags.py",
-        "globalPlugins/reloqCDictionaries/__init__.py",
+        "synthDrivers/eloqution/__init__.py",
+        "synthDrivers/eloqution/_speech_tags.py",
+        "globalPlugins/eloqutionDictionaries/__init__.py",
     ):
         entries[name] = (SOURCE / name).read_bytes()
-    prefix = "synthDrivers/reloqC/"
+    prefix = "synthDrivers/eloqution/"
     for module in ("_reloq_eci_direct.py", "_reloq_eci_transport.py",
                    "_reloq_languages.py", "_reloq_dictionaries.py", "_reloq_dictionary_manager.py",
                    "_reloq_updates.py", "_reloq_nvda_dicts.py", "_reloq_wordseg.py"):
@@ -146,8 +155,8 @@ def make_entries(dll_path: Path, platform: str = "windows") -> dict[str, bytes]:
         entries[prefix + "wordseg-data/engb-pieces"] = british_pieces
     entries["doc/licenses/OpenEVV-wordseg-NOTICE.txt"] = (ROOT / "nvda" / "wordseg-data" / "NOTICE").read_bytes()
     entries["doc/licenses/OpenEVV-wordseg-LICENSE.txt"] = (ROOT / "nvda" / "wordseg-data" / "LICENSE").read_bytes()
-    entries["doc/licenses/ReLoq-C-LICENSE.txt"] = (ROOT / "LICENSE").read_bytes()
-    entries["doc/licenses/ReLoq-C-NOTICE.txt"] = (ROOT / "NOTICE").read_bytes()
+    entries["doc/licenses/Eloqution-LICENSE.txt"] = (ROOT / "LICENSE").read_bytes()
+    entries["doc/licenses/Eloqution-NOTICE.txt"] = (ROOT / "NOTICE").read_bytes()
     entries["doc/licenses/Dictionaries-CC0.txt"] = (ROOT / "data/community/LICENSE.md").read_bytes()
     entries["doc/licenses/Unicode-LICENSE.txt"] = (ROOT / "reference-apple/behavior-0.2.82/unicode-input/LICENSE.txt").read_bytes()
     entries["doc/licenses/SCOWL-Copyright.txt"] = (ROOT / "reference-apple/behavior-0.2.83/input/SCOWL-Copyright.txt").read_bytes()
@@ -206,7 +215,7 @@ def refresh_community_dictionaries() -> None:
 
 def build(output: Path, dll_path: Path, *, refresh_dictionaries: bool = True,
           platform: str = "windows") -> Path:
-    library_entry = "synthDrivers/reloqC/" + PLATFORMS[platform][1]
+    library_entry = "synthDrivers/eloqution/" + PLATFORMS[platform][1]
     if refresh_dictionaries:
         refresh_community_dictionaries()
     output.parent.mkdir(parents=True, exist_ok=True)

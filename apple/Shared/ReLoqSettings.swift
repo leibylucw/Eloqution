@@ -1,4 +1,4 @@
-// Settings shared between the ReLoq C app and its speech extension. They
+// Settings shared between the Eloqution app and its speech extension. They
 // follow the Android app's settings (android/java/org/reloq/tts/VoiceSettings.java).
 //
 // App and extension share an atomic snapshot. Only the app writes settings.
@@ -96,12 +96,12 @@ struct ReLoqSettings: Codable, Equatable {
     /// Multiplies the requested rate by 1.6, or selects the faster range of
     /// the universal rate when `universalRate` is on.
     var rateBoost = false
-    /// Put the requested rate on ReLoq's universal 0...100 scale.
-    var universalRate = false
+    /// Put the requested rate on Eloqution's universal 0...100 scale.
+    var universalRate = true
     /// Manual speed: words per minute instead of native ECI speed.
     var speedWpmMode = true
     var manualSpeed = 55
-    var manualWpm = 190
+    var manualWpm = 150
 
     // MARK: Pitch and volume
 
@@ -119,7 +119,7 @@ struct ReLoqSettings: Codable, Equatable {
 
     // MARK: Output
 
-    var sampleRateHertz = 22050
+    var sampleRateHertz = 11025
     /// Reduce periodic presence from 16 kHz.
     var mellowMode = false
     /// 0 never shorten pauses, 1 only at the end, 2 always, 3 custom.
@@ -164,6 +164,8 @@ struct ReLoqSettings: Codable, Equatable {
     var originalQuestions = false
     var wordSegmentation = false
     var camelCase = false
+    /// Look whole CamelCase words up in the dictionaries before splitting them.
+    var camelDictionaryPriority = true
     /// Process inline ECI commands such as `vs50 in the text.
     var processTags = false
     var ignoreSSML = false
@@ -220,6 +222,7 @@ struct ReLoqSettings: Codable, Equatable {
         read(.originalQuestions, &originalQuestions)
         read(.wordSegmentation, &wordSegmentation)
         read(.camelCase, &camelCase)
+        read(.camelDictionaryPriority, &camelDictionaryPriority)
         read(.processTags, &processTags)
         read(.ignoreSSML, &ignoreSSML)
         read(.smartSymbols, &smartSymbols)

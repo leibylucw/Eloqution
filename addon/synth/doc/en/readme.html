@@ -1,85 +1,93 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>ReLoq C – User guide</title></head>
+<head><meta charset="utf-8"><title>Eloqution – User guide</title></head>
 <body>
 <!-- Generated from docs/USER-GUIDE.en.md; keep both copies in sync. -->
-<h1>ReLoq C – user guide</h1>
-<h2>Version 2.7.0</h2>
+<h1>Eloqution – user guide</h1>
+<p>Eloqution is a modified version of ReLoq C by Karl Eick and contributors, and is developed separately. It is not affiliated with or endorsed by them, or by the makers of Eloquence. Eloqution covers NVDA, Linda, iPhone, iPad and Mac. The Windows SAPI5, Speech Dispatcher and Android versions described below still carry the ReLoq C name.</p>
+<h2>Version 1.0.0</h2>
+<p>Eloqution has its own identity, so it can be installed beside ReLoq C. Neither replaces the other. Choose a voice and your settings again after installing it. In the iPhone app you can import a settings file exported from ReLoq C.</p>
+<p>The NVDA add-on and the iOS and Mac app now share one version and build number, the same speech settings and the same defaults. Both show the version and build.</p>
+<p>In NVDA, “Volume gain” raises the output by up to 12 dB without clipping, and “Voice model” switches between male and female. Both are in the Speech settings. Under “Eloqution”, “Use a fixed ECI speed” sets an exact speed from 0 to 250. Changing NVDA's rate or rate boost turns it off with an announcement.</p>
+<p>A speech rate sounds the same everywhere. NVDA always uses Eloqution's universal scale of 0 to 100, and the app now does so by default. Use the same percentage and the same rate boost setting on each device. The app also starts with a sample rate of 11.025 kHz, as in NVDA.</p>
+<p>The add-on now looks for updates in the leibylucw/Eloqution releases.</p>
+
+<h2>ReLoq C 2.7.0</h2>
 <p>Choose “Custom” under “Shorten pauses” to adjust ten pause durations. They start with the “Never” values and follow the speech rate. In NVDA and Linda, find this setting in the “ReLoq C” category. Edits and resets take effect on the next utterance.</p>
 <p>Turn off “Read emoji” to skip emoji. When you move the cursor, ReLoq honors the delay before NVDA describes a character. Punctuation, digits and spaces no longer trigger an extra “space” announcement.</p>
 <p>In US English, ReLoq reads parenthesized area codes digit by digit even at the start of a line. This version fixes a problem that could silence speech on Android and adjusts pitch changes for screen reader feedback on Android, iOS and iPadOS.</p>
 
-<h2>Version 2.6.2</h2>
+<h2>ReLoq C 2.6.2</h2>
 <p>Number reading offers Value, Digits and Automatic. Digits starts at a configurable length of 1 to 20 digits, with 5 as the default. For example, 2026 remains a value and 12345 becomes one two three four five. Automatic recognizes labels such as “order number” and “phone number”. Monetary amounts, decimals, times and dates keep their usual reading. Android retains your existing selection. Other platforms default to Value. Only digits that reach the synthesizer can be processed.</p>
 
-<h2>Version 2.6.1</h2>
+<h2>ReLoq C 2.6.1</h2>
 <p>In NVDA and Linda use the synthesizer settings, in SAPI5 the voice settings and in the Apple app Output and reading. Summarize repeated symbols and Summarize repeated emoji are independent and off by default. NVDA and Linda process symbols first. ReLoq counts only the original characters that reach the driver. In Speech Dispatcher use SmartSymbols 1 and SmartEmoji 1 in reloq.conf. Only characters that reach the synthesizer can be counted.</p>
 <p>For VoiceOver, open the ReLoq app once after upgrading. The system voice reads the shared settings for each request, including changes to head size, breathiness, pauses and synthesis rate. The app and extension must be signed with access to the same App Group.</p>
-<h2>Version 2.6.0</h2>
+<h2>ReLoq C 2.6.0</h2>
 <p>Select Catalan (Central) to use any of the eight voices in Central Catalan. The language code is ca-ES and the dictionary prefix is CAT.</p>
-<h2>Version 2.5.0</h2>
+<h2>ReLoq C 2.5.0</h2>
 <p>In American and British English, closing single quotation marks after a word ending in s no longer add an extra syllable. Both “Charles’ car” and “Charles’s car” keep the possessive pronunciation. Latin American Spanish again reads V and W as “uve” and “doble uve”.</p>
 <p>ReLoq C is also available as a system voice on iPhone, iPad and Mac. In the Apple app, open Pronunciation dictionaries to choose and update shared dictionaries or import your own ECI files. The app and speech extension need access to the same App Group.</p>
-<h2>Version 2.4.1</h2>
+<h2>ReLoq C 2.4.1</h2>
 <p>Abbreviations are handled more according to their context. For example, “TX” is spelled in “TX card”, while state names are still expanded in addresses such as “Boston, MA”. “approx. 4” is expanded when the abbreviation dictionary is enabled. Quotation marks no longer prevent these rules from working. The German “Orchester” uses the same unstressed final er sound as “Fenster”.</p>
 <p>When an add-on update is found, NVDA and Linda show a dialog with release notes. The download and install button has initial focus; the notes can be read in a separate text field.</p>
 <p>SAPI5 and Android also show release notes with their update offers. On Android, select an update notification to open the offer and download the APK in the browser.</p>
-<h2>Version 2.4.0</h2>
+<h2>ReLoq C 2.4.0</h2>
 <p>Dictionary loading is faster. Cardinal numbers can be spoken up to 19 digits in all supported languages when recognized as numbers. The German number-onset rule also applies in compounds such as “x64-Zweig”. ARM64 Linux and Linda packages are available alongside x64.</p>
 <p>On Android, output gain can be set in steps up to +12 dB with a dynamic limiter. The digit-reading threshold is adjustable from 1 to 20 digits and defaults to 5. Repeated symbols and emoji can be counted separately. Settings can be exported and restored; personal dictionary files are not included.</p>
-<h2>Version 2.3.2</h2>
+<h2>ReLoq C 2.3.2</h2>
 <p>English noun stress is corrected in phrases such as “unsaved project”. The German vowel onset in “eins von zwei” is corrected while the s-to-f transition in words such as “Kombinationsfeld” is retained.</p>
-<h2>Version 2.3.1</h2>
+<h2>ReLoq C 2.3.1</h2>
 <p>With <strong>Only at text end</strong>, sentence pauses are retained while continuous reading has more text, as are pauses before a language change within the same utterance. The Linux Speech Dispatcher module supports dictionary updates and reloads them on the next utterance.</p>
-<h2>Version 2.3.0</h2>
+<h2>ReLoq C 2.3.0</h2>
 <p>The shared <strong>Pitch decline (%)</strong> slider sets the maximum phrase-wide fall: 100 keeps the original decline, 4 matches the former German setting, and 0 stops the phrase-wide decline. Chinese and Japanese keep their original contours at every setting; the stored value still applies to other languages. English k after s and English syllable boundaries return to their 2.1.3 behavior.</p>
-<h2>Version 2.2.1</h2>
+<h2>ReLoq C 2.2.1</h2>
 <p>The original pitch decline is restored by default. <strong>Reduce pitch decline</strong> enables the more even contour from 2.2.0. The American English “oi” vowel is no longer unintentionally attenuated.</p>
-<h2>Version 2.2.0</h2>
+<h2>ReLoq C 2.2.0</h2>
 <p>Connected speech has a more consistent pitch in supported Western languages, and low head-size settings transition more smoothly, including at 8 kHz. English s and z before r and k after s are clearer. American English aw before r or y has a more even level while rhotic or retains its previous sound. Explicit English phonetic syllables are respected. In NVDA, unwanted padding from Earcons and Speech Rules is no longer announced as a space. After successful ReLoq add-on updates, NVDA and Linda offer to restart.</p>
-<h2>Version 2.1.3</h2>
+<h2>ReLoq C 2.1.3</h2>
 <p>German compound boundaries are corrected in words such as “Schieberegler” and “Leserichtung”. “Wächst” and related “Gewächs” forms use /ks/; adjacent “ihr wachst” and “du wachst” are distinguished by their subject, including within quotation marks or parentheses. “Wachst ihr?” retains /ks/ when the question mark is spoken. In the Greek voice, English sentences use improved stress from the US analyzer, and symbol names, including those in malformed phonetic input, use the ordinary Greek text pronunciation. The Latin question mark <code>?</code> and Greek question mark <code>;</code> have distinguishable character names. The Greek question mark now produces question intonation.</p>
-<h2>Version 2.1.2</h2>
+<h2>ReLoq C 2.1.2</h2>
 <p>The sound of “sh” before “r” after “t” is improved in American and British English. In American English, the schwa transition in phrases such as “Iowa awaits” has a more natural timbre.</p>
-<h2>Version 2.1.1</h2>
+<h2>ReLoq C 2.1.1</h2>
 <p>Explicit pitch changes can glide over a configurable time using the <code>`vfg</code> ECI tag. CamelCase stress is improved in English, and the priority of whole-word dictionaries can be selected when CamelCase splitting is enabled. German Main dictionary entries are recognized inside typographic quotation marks.</p>
-<h2>Version 2.1.0</h2>
+<h2>ReLoq C 2.1.0</h2>
 <p>Mandarin retains its speech contour when pauses are shortened. Uppercase words in letter-and-number combinations such as <code>RICHEDIT50W</code> keep their usual reading.</p>
-<h2>Version 2.0.0</h2>
+<h2>ReLoq C 2.0.0</h2>
 <p>Aragonese is now available. Uppercase words before numbers, currency amounts with uppercase B, and digits after voice changes are handled more reliably. The interface and Eloquence category are available in additional languages.</p>
-<h2>Version 1.4.1</h2>
+<h2>ReLoq C 1.4.1</h2>
 <p>CamelCase words and plural acronyms are handled more reliably, while pronunciation dictionaries retain precedence. For automatic dictionary updates NVDA announces the result without opening a dialog. Manually requested updates still show a dialog.</p>
-<h2>Version 1.4.0</h2>
+<h2>ReLoq C 1.4.0</h2>
 <p>In Brazilian Portuguese, 12 and 19 use their usual vowels within larger numbers as well. ECI inflection commands use the same intonation as the corresponding setting.</p>
 <p>The ReLoq C NVDA settings category can optionally split unfamiliar English words, irrespective of capitalization. It is off by default and applies to American and British English. Fully capitalized words keep Eloquence's own spelling when the engine spells them; others can still be segmented. Known words and dictionary entries are preserved where possible; unfamiliar names and foreign words can still be misidentified.</p>
 <p>The separate <strong>Split camel-case words (all languages)</strong> option inserts word boundaries at internal capitals, for example <code>myWord</code> and <code>HTTPServer</code>. It is initially off. When enabled, <strong>Give dictionaries priority over camel case</strong> appears immediately below it and is checked by default. Clear it to split recognized camel-case words before applying whole-word entries; native Eloquence dictionaries can still pronounce their individual parts. NVDA's own built-in speech dictionary may split camel case independently of this setting.</p>
 <p>Manage NVDA speech dictionaries and Eloquence pronunciation dictionaries together under “Own dictionaries”. Choose “Add file”, confirm or change the suggested format, and select the language. For an NVDA file, choose one or all voices; for an Eloquence file, choose its dictionary volume. NVDA regular expressions, case sensitivity and comments are retained. An imported NVDA copy can be edited or removed without changing the original file. NVDA imports and edits take effect immediately; Eloquence files are saved with OK or Apply. NVDA dictionaries previously selected as Eloquence files are migrated on startup.</p>
-<h2>Version 1.2.2</h2>
+<h2>ReLoq C 1.2.2</h2>
 <p>The base pitch can optionally be set exactly in hertz. German final A is now also used before commas, colons and other pauses. For new NVDA installations the default pitch of 65 corresponds to the default Reed voice.</p>
-<h2>Version 1.2.1</h2>
+<h2>ReLoq C 1.2.1</h2>
 <p>Mellow mode has been refined with a broader reduction in voiced presence, no added richness and less breathiness during voicing.</p>
-<h2>Version 1.2.0</h2>
+<h2>ReLoq C 1.2.0</h2>
 <p>Greek pronunciation and sentence melody have been refined. The first utterance waits for the selected dictionaries, speech volume and SAPI responsiveness have been improved, and a full stop after a single letter can end an English sentence. Mellow mode and original question intonation are available as optional settings.</p>
-<h2>Version 1.1.3</h2>
+<h2>ReLoq C 1.1.3</h2>
 <p>A crash on certain long texts has been fixed. HTTPS addresses use the HTTP reader. English pronunciation in the Greek voice has been refined.</p>
-<h2>Version 1.1.2</h2>
+<h2>ReLoq C 1.1.2</h2>
 <p>A separated dash before a number becomes a pause. Chinese and English switch more smoothly while Chinese inflection remains available, and German number-word corrections also apply in thousands.</p>
-<h2>Version 1.1.1</h2>
+<h2>ReLoq C 1.1.1</h2>
 <p>The speech engine handles dashes in running text in tested European languages even without surrounding spaces. In German character reading, underscore uses noun stress.</p>
-<h2>Version 1.1.0</h2>
+<h2>ReLoq C 1.1.0</h2>
 <p>The German E-I glide defaults to opening 85, backness 45 and softness 45. German sentence and sound planning improve hyphenated words, number words and question contours. English analysis retains the whole stem in “recosp” and the final vowel in “tzsche”.</p>
 <h2>English clock readings with seconds</h2>
 <p>English clock times such as <code>13:28:25</code> keep the ordinary hours/minutes reading and append “and twenty five seconds”. One second uses the singular; fractional seconds remain in the normal number reader. This applies to US and British English in the native core, including NVDA and other ECI clients. Source indices remain attached to their original text positions.</p>
-<p>The NVDA add-on from <a href="https://github.com/hozosch/Reloq-C">ReLoq C</a> develops the familiar Eloquence sound with pronunciation corrections, Unicode support and additional voice controls. NVDA is the first integration and current speech testing platform. The same engine is also available for Android ARM64 and Windows SAPI5.</p>
+<p>The NVDA add-on from <a href="https://github.com/leibylucw/Eloqution">Eloqution</a> develops the familiar Eloquence sound with pronunciation corrections, Unicode support and additional voice controls. NVDA is the first integration and current speech testing platform. The same engine is also available for Android ARM64 and Windows SAPI5.</p>
 <h2>Install and select</h2>
 <p>You need NVDA 2026.1 or later in a 64-bit process. The package contains a Windows x64 DLL.</p>
 <ol>
-<li>Download a <code>.nvda-addon</code> file from <a href="https://github.com/hozosch/Reloq-C/releases">Releases</a> when a package is available there.</li>
+<li>Download a <code>.nvda-addon</code> file from <a href="https://github.com/leibylucw/Eloqution/releases">Releases</a> when a package is available there.</li>
 <li>Open it with NVDA, confirm installation and restart NVDA.</li>
-<li>Press <strong>NVDA+Control+S</strong>, choose <strong>ReLoq C</strong> and confirm.</li>
+<li>Press <strong>NVDA+Control+S</strong>, choose <strong>Eloqution</strong> and confirm.</li>
 <li>Choose a language and voice in NVDA&#39;s <strong>Speech</strong> settings.</li>
 </ol>
-<p>On first use, ReLoq C selects NVDA's language when supported. A saved language selection takes precedence.</p>
+<p>On first use, Eloqution selects NVDA's language when supported. A saved language selection takes precedence.</p>
 <p>The repository source ZIP is not an installable add-on. See the <a href="https://download.nvaccess.org/documentation/en/userGuide.html">NVDA user guide</a> for general NVDA instructions.</p>
 <h2>Languages and voices</h2>
 <p>There are 16 language choices. Both Chinese writing systems share one choice. Aragonese uses its own pronunciation, number and character-name rules.</p>
@@ -167,18 +175,19 @@
 <li><strong>Sample rate:</strong> 8, 11.025, 16, 22.05, 32, 44.1 or 48 kHz; the default is 11.025 kHz. Higher rates extend the frequency range and use more CPU. If speech stutters, compare with 11.025 or 22.05 kHz to help identify the cause.</li>
 </ul>
 <p><strong>Shorten pauses</strong> offers <strong>Never</strong>, <strong>Only at text end</strong>, <strong>Always</strong> and <strong>Custom</strong>. The speech engine still decides where to pause. For example, the decimal point in 3.14 adds no pause. NVDA's delay before a character description and explicit ECI pauses retain their requested duration.</p>
-<p>In the NVDA or Linda settings, open <strong>ReLoq C</strong> and set <strong>Shorten pauses</strong> to <strong>Custom</strong>. Press Tab to reach the ten spin boxes. Type a value or use the Up and Down arrows to change it by one millisecond at a time. After the last field, <strong>Reset pause durations to defaults</strong> restores all ten values for the selected language. Edits and resets take effect on the next utterance. The mode stays set to <strong>Custom</strong>. Choose <strong>Apply</strong> or <strong>OK</strong> to save. <strong>Cancel</strong> discards unsaved changes.</p>
+<p>In the NVDA or Linda settings, open <strong>Eloqution</strong> and set <strong>Shorten pauses</strong> to <strong>Custom</strong>. Press Tab to reach the ten spin boxes. Type a value or use the Up and Down arrows to change it by one millisecond at a time. After the last field, <strong>Reset pause durations to defaults</strong> restores all ten values for the selected language. Edits and resets take effect on the next utterance. The mode stays set to <strong>Custom</strong>. Choose <strong>Apply</strong> or <strong>OK</strong> to save. <strong>Cancel</strong> discards unsaved changes.</p>
 <p>The fields initially show the <strong>Never</strong> base durations for the selected language. For English, the period, colon, exclamation mark, question mark and other pauses start at 400 ms, the semicolon at 250 ms, and the comma, opening and closing parentheses and dash at 150 ms. <strong>Other pauses</strong> includes the end of text without punctuation. Unchanged fields keep the original timing for each sentence. Entering the base value again restores this behavior.</p>
 <p>Valid values are whole numbers from 0 to 5000 milliseconds. Values refer to the default Eloquence speed of <strong>ECI 50</strong>. Pauses shorten as speech speeds up and lengthen as it slows down. For example, 200 in the <strong>Comma</strong> field gives 200 ms at ECI 50 and 82 ms at NVDA rate 50 with rate boost off (ECI 95). The duration includes silence at the edges of the pause. Setting it to 0 preserves the release of the final sound. Changing the pause mode keeps your entries.</p>
-<p><strong>Read emoji</strong> is enabled by default. Turn it off to skip emoji, including repeated ones. If the screen reader has already replaced an emoji with words, ReLoq reads those words as ordinary text.</p>
+<p><strong>Read emoji</strong> is enabled by default. Turn it off to skip emoji, including repeated ones. If the screen reader has already replaced an emoji with words, Eloqution reads those words as ordinary text.</p>
 <p>When Android, iOS or iPadOS controls pitch, Reed uses ECI 65 for ordinary speech. A strong reduction to 80% maps to ECI 58. A smaller reduction to 95%, as used for links, maps to ECI 60. A raised pitch of 120%, such as TalkBack's deletion feedback, maps to ECI 78. The screen reader chooses which pitch changes to request.</p>
 <p><strong>Use original question intonation</strong> uses the language core's question contour for German and American English. It is off by default, preserving the rising question contour.</p>
 <p><strong>Pitch decline (%)</strong> limits the phrase-wide baseline fall for supported languages together. Chinese and Japanese retain their original contours at every value; the saved value applies again when switching to another language. The default 100 retains the original decline. 4 limits the fall to four percent, matching the former optional German setting; 0 prevents the phrase-wide decline. Accents and the languages’ own tonal contours are retained. The limit only takes effect when the original decline is greater than the chosen value. The slider is also available in the NVDA and Linda settings ring. For Speech Dispatcher, set <code>PitchDeclination 4</code> in <code>reloq.conf</code>.</p>
 <p><strong>Mellow mode</strong> softens voiced presence around 3–4 kHz at sample rates of 16 kHz and above and omits the added richness from 22 kHz. It also reduces breathiness during voicing and is off by default.</p>
-<p>Under <strong>NVDA settings → ReLoq C → Exact base pitch</strong>, enable <strong>Use base pitch in hertz</strong>, enter a whole number and choose OK or Apply. NVDA's normal pitch slider retains its 0–100 ECI scale. Changing it switches back to the ECI scale with an announcement; the Hertz value remains saved. Voice and language changes preserve the active Hertz baseline. Inflection 0 helps check the pitch; tonal languages may retain linguistic contours.</p>
-<p>Under <strong>NVDA settings → ReLoq C → Exact speech rate</strong>, the rate can instead be entered as a whole number from 1 to 6000 words per minute. The normal NVDA rate remains a separate saved value. Changing the normal rate slider or rate boost switches back to that scale with an announcement; the WPM value is retained. The actual number of words per minute depends on the language, text and pauses.</p>
-<p>Hertz and WPM changes take effect immediately while the dialog is open. <strong>Apply</strong> or <strong>OK</strong> saves the current values; <strong>Cancel</strong> restores the last applied values.</p>
-<p>Under <strong>NVDA settings → ReLoq C → Equalizer</strong>, bass, midrange and treble can each be adjusted from -12 to +12 dB. The Balanced, Warm, Bright and Smooth presets are starting points. Changing a band selects the custom setting, which is retained when switching presets. Changes are audible immediately and follow Apply, OK and Cancel. The equalizer is off by default; turning it off leaves the audio unchanged. Balanced sets the three simple bands to zero while leaving any advanced filters active. Advanced filters lets you enable and adjust five independent filters by frequency (1–24000 Hz), gain (-12 to +12 dB), and bandwidth (10–400 percent of an octave). 100 percent is one octave. Frequencies at or above half the sample rate remain saved but are inactive at that rate. The output is limited only when processing would otherwise exceed the PCM range.</p>
+<p>Under <strong>NVDA settings → Eloqution → Exact base pitch</strong>, enable <strong>Use base pitch in hertz</strong>, enter a whole number and choose OK or Apply. NVDA's normal pitch slider retains its 0–100 ECI scale. Changing it switches back to the ECI scale with an announcement; the Hertz value remains saved. Voice and language changes preserve the active Hertz baseline. Inflection 0 helps check the pitch; tonal languages may retain linguistic contours.</p>
+<p>Under <strong>NVDA settings → Eloqution → Exact speech rate</strong>, the rate can instead be entered as a whole number from 1 to 6000 words per minute. The normal NVDA rate remains a separate saved value. Changing the normal rate slider or rate boost switches back to that scale with an announcement; the WPM value is retained. The actual number of words per minute depends on the language, text and pauses.</p>
+<p>In the same place, <strong>Use a fixed ECI speed</strong> sets an exact ECI speed from 0 to 250. Only one of the two exact rates can be on, and NVDA's rate slider or rate boost turns it off in the same way.</p>
+<p>Hertz, WPM and ECI speed changes take effect immediately while the dialog is open. <strong>Apply</strong> or <strong>OK</strong> saves the current values; <strong>Cancel</strong> restores the last applied values.</p>
+<p>Under <strong>NVDA settings → Eloqution → Equalizer</strong>, bass, midrange and treble can each be adjusted from -12 to +12 dB. The Balanced, Warm, Bright and Smooth presets are starting points. Changing a band selects the custom setting, which is retained when switching presets. Changes are audible immediately and follow Apply, OK and Cancel. The equalizer is off by default; turning it off leaves the audio unchanged. Balanced sets the three simple bands to zero while leaving any advanced filters active. Advanced filters lets you enable and adjust five independent filters by frequency (1–24000 Hz), gain (-12 to +12 dB), and bandwidth (10–400 percent of an octave). 100 percent is one octave. Frequencies at or above half the sample rate remain saved but are inactive at that rate. The output is limited only when processing would otherwise exceed the PCM range.</p>
 <p><strong>Process ECI tags</strong> is off by default. When enabled, supported backtick commands in text can control pronunciation, spelling, emphasis, voice parameters, voices and languages. This option is not needed for ordinary reading. Pronunciation dictionaries can contain pronunciation annotations independently of this setting.</p>
 <p><code>`vwpm150</code> sets the following speech to 150 using the native WPM timing rule. Whole numbers from 1 to 6000 are accepted; <code>`vs50</code> returns to the usual ECI speed scale. At 1 to 4 WPM the control frames are slowed during synthesis to avoid overflow in the language rules; pitch is retained. Audible words per minute depend on the language, text and pauses; very high values may hit timing limits. These commands do not change saved sliders.</p>
 <p><code>`vbhz150</code> sets the base pitch of the following text to 150 hertz; integer values from 1 to 24,000 hertz are supported. <code>`vb65</code> returns to the usual ECI pitch scale. For measurements, <code>`vf0</code> can turn off inflection; linguistic tones in tonal languages may remain. The sample rate must exceed twice the desired frequency, and the voice filters can attenuate very high values. An insufficient sample rate can distort the result or cause synthesis to fail. These tags do not change saved NVDA settings.</p>
@@ -187,13 +196,13 @@
 <p>German uses the built-in C dictionary, as do the other languages. The supplemental German lexicon from earlier versions is no longer required. Optional pronunciation dictionaries remain available.</p>
 <p>Emoji names are read in the selected language during ordinary reading and character navigation, including skin tones, flags, keycaps and joined emoji. This works in the shared engine, including Android. Ordinary digits and punctuation retain their existing treatment; text presentation selectors are respected. NVDA may also apply its own symbol pronunciation settings before sending text to the engine.</p>
 <h2>Pronunciation dictionaries</h2>
-<p>Select ReLoq C first, then open <strong>NVDA Settings → ReLoq C</strong>.</p>
+<p>Select Eloqution first, then open <strong>NVDA Settings → Eloqution</strong>.</p>
 <p><strong>Use community pronunciation dictionaries</strong> adds German and American English entries from <a href="https://github.com/eigencrow/IBMTTSDictionaries">eigencrow/IBMTTSDictionaries</a>. It is off by default. <strong>Update dictionaries now</strong> checks the current <code>master</code> branch of the saved source and applies a complete update in the background. If you have changed the source, choose <strong>Apply</strong> first. Updating requires internet access.</p>
 <p>Under <strong>Dictionary source</strong>, you can also select <strong>Alternative IBM TTS Dictionaries</strong>. This source currently provides US English and Castilian Spanish, but no German dictionary. It is downloaded in the background the first time it is needed; own files take priority.</p>
 <p>A manual update shows a dialog with the number of new distinct entries and new dictionary files. When an update happens automatically, NVDA announces the same result without opening a dialog. Changes and removals do not count as additions. The first download reports both totals; if the previous version cannot be compared, the result says so. Online updates currently retrieve a fixed set of supported filenames; other new files are not downloaded automatically.</p>
 
 <p>Use <strong>Add file</strong> to select an NVDA or Eloquence dictionary and its language. An NVDA file is imported as a separate copy, which you can edit from the list; the original remains unchanged. An Eloquence dictionary stays at its original location. With multiple Eloquence files, later files take priority; <strong>OK</strong> or <strong>Apply</strong> saves their selection.</p>
-<p><strong>Open dictionary folder</strong> opens the existing <code>synthDrivers/reloqC/communityDictionaries</code> folder inside the add-on. This is where the bundled files live and editor changes are detected. With community dictionaries enabled, you can add files using a prefix from the language table and one of these suffixes:</p>
+<p><strong>Open dictionary folder</strong> opens the existing <code>synthDrivers/eloqution/communityDictionaries</code> folder inside the add-on. This is where the bundled files live and editor changes are detected. With community dictionaries enabled, you can add files using a prefix from the language table and one of these suffixes:</p>
 <ul>
 <li><code>main.dic</code> for Main words, such as <code>DEUmain.dic</code> or <code>ENUmain.dic</code>.</li>
 <li><code>Root.dic</code> for word roots, such as <code>DEURoot.dic</code>.</li>
@@ -204,7 +213,7 @@
 <p>The first utterance waits until the selected dictionaries have loaded completely. If no valid set is available at startup, an error dialog appears. Check the dictionary settings or temporarily choose another synthesizer.</p>
 <p>Under <strong>Add-on updates</strong>, choose <strong>Check for add-on updates</strong> to check published GitHub Releases. If a newer package is available, a dialog shows the available release notes and focuses <strong>Download and install update</strong>. Choose it to verify the download and open NVDA’s normal installation and confirmation flow, or cancel to postpone the update. By default, checks also run automatically after NVDA starts and periodically thereafter; the same dialog appears for an automatic offer. You can turn automatic checks off here. If no package has been published, the panel says so. <strong>Update dictionaries now</strong> remains independent of package updates.</p>
 <h2>Reporting problems</h2>
-<p>NVDA can process symbols before sending text to the synthesizer; its symbol settings therefore also affect which characters reach ReLoq. See the <a href="https://github.com/hozosch/Reloq-C/blob/main/docs/CURRENT-WORK.md">technical work status</a> for details.</p>
-<p>When <a href="https://github.com/hozosch/Reloq-C/issues">reporting an issue</a>, include a short example, language, voice, version, sample rate and whether dictionaries are enabled. Explain whether speech stops, pronunciation is wrong or NVDA itself exits.</p>
+<p>NVDA can process symbols before sending text to the synthesizer; its symbol settings therefore also affect which characters reach Eloqution. See the <a href="https://github.com/leibylucw/Eloqution/blob/main/docs/CURRENT-WORK.md">technical work status</a> for details.</p>
+<p>When <a href="https://github.com/leibylucw/Eloqution/issues">reporting an issue</a>, include a short example, language, voice, version, sample rate and whether dictionaries are enabled. Explain whether speech stops, pronunciation is wrong or NVDA itself exits.</p>
 </body>
 </html>

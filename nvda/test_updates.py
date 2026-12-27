@@ -20,9 +20,9 @@ import _reloq_updates
 class Updates(unittest.TestCase):
     def setUp(self):
         self.bytes = b'fixture package\0' * 5000
-        self.asset = dict(name='reloq-c-synth-x64-0.2.197.nvda-addon',
+        self.asset = dict(name='eloqution-synth-x64-0.2.197.nvda-addon',
             size=len(self.bytes), digest='sha256:' + hashlib.sha256(self.bytes).hexdigest())
-        self.asset['browser_download_url'] = 'https://github.com/hozosch/Reloq-C/releases/download/v0.2.197/' + self.asset['name']
+        self.asset['browser_download_url'] = 'https://github.com/leibylucw/Eloqution/releases/download/v0.2.197/' + self.asset['name']
         self.feed = [{'assets': [self.asset], 'draft': False}]
 
     def test_published_versions_and_platform(self):
@@ -37,9 +37,9 @@ class Updates(unittest.TestCase):
                          select(self.feed, '0.2.196'))
 
     def test_windows_and_linux_packages_never_replace_each_other(self):
-        linux_name = 'reloq-c-synth-linux-x64-0.2.197.nvda-addon'
+        linux_name = 'eloqution-synth-linux-x64-0.2.197.nvda-addon'
         linux = {**self.asset, 'name': linux_name, 'browser_download_url':
-                 'https://github.com/hozosch/Reloq-C/releases/download/v0.2.197/' + linux_name}
+                 'https://github.com/leibylucw/Eloqution/releases/download/v0.2.197/' + linux_name}
         feed = [{'assets': [linux, self.asset], 'draft': False}]
         # The test runs from the source tree, which carries no Linux library.
         self.assertEqual(_reloq_updates.installed_platform(), 'x64')
@@ -52,9 +52,9 @@ class Updates(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory:
                 fetch = lambda *a, **kw: io.BytesIO(self.bytes)
                 self.assertEqual(download(update, directory, fetch=fetch).name, linux_name)
-        arm_name = 'reloq-c-synth-linux-arm64-0.2.197.nvda-addon'
+        arm_name = 'eloqution-synth-linux-arm64-0.2.197.nvda-addon'
         arm = {**self.asset, 'name': arm_name, 'browser_download_url':
-               'https://github.com/hozosch/Reloq-C/releases/download/v0.2.197/' + arm_name}
+               'https://github.com/leibylucw/Eloqution/releases/download/v0.2.197/' + arm_name}
         feed = [{'assets': [linux, arm, self.asset], 'draft': False}]
         with patch.object(_reloq_updates, 'PACKAGE', _reloq_updates.package_pattern('linux-arm64')):
             self.assertEqual(select(feed, '0.2.196').name, arm_name)
@@ -80,9 +80,9 @@ class Updates(unittest.TestCase):
 
     def test_development_build_waits_for_matching_stable_release(self):
         def feed(number):
-            name = f'reloq-c-synth-x64-{number}.nvda-addon'
+            name = f'eloqution-synth-x64-{number}.nvda-addon'
             return [{'assets': [{**self.asset, 'name': name, 'browser_download_url':
-                f'https://github.com/hozosch/Reloq-C/releases/download/v{number}/{name}'}]}]
+                f'https://github.com/leibylucw/Eloqution/releases/download/v{number}/{name}'}]}]
         self.assertIsNone(select(feed('1.0.1'), '1.0.2-dev1'))
         self.assertIsNone(select(feed('1.0.2-dev2'), '1.0.2-dev1'))
         self.assertEqual(select(feed('1.0.2'), '1.0.2-dev1').version, '1.0.2')
@@ -92,11 +92,11 @@ class Updates(unittest.TestCase):
 
     def test_release_notes_cover_skipped_versions_and_hide_build_markers(self):
         def release(number, body, **kwargs):
-            name = f'reloq-c-synth-x64-{number}.nvda-addon'
+            name = f'eloqution-synth-x64-{number}.nvda-addon'
             asset = {**self.asset, 'name': name, 'browser_download_url':
-                     f'https://github.com/hozosch/Reloq-C/releases/download/v{number}/{name}'}
+                     f'https://github.com/leibylucw/Eloqution/releases/download/v{number}/{name}'}
             return {'assets': [asset], 'body': body, **kwargs}
-        feed = [release('0.2.197', '# ReLoq C 0.2.197\r\n\r\nNewest fixes.\r\n<!-- ReLoq-C build:1700000600 -->'),
+        feed = [release('0.2.197', '# ReLoq C 0.2.197\r\n\r\nNewest fixes.\r\n<!-- Eloqution build:1700000600 -->'),
                 release('0.2.196', '# ReLoq C 0.2.196\n\nEarlier changes.'),
                 release('0.2.195', 'Already installed.'),
                 release('0.2.198', 'Not published.', draft=True)]
@@ -106,7 +106,7 @@ class Updates(unittest.TestCase):
         self.assertIn('Earlier changes.', update.release_notes)
         self.assertNotIn('Already installed.', update.release_notes)
         self.assertNotIn('Not published.', update.release_notes)
-        self.assertNotIn('ReLoq-C build:', update.release_notes)
+        self.assertNotIn('Eloqution build:', update.release_notes)
         self.assertLess(update.release_notes.index('Newest fixes.'), update.release_notes.index('Earlier changes.'))
         self.assertEqual(select(feed, '0.2.196').release_notes, 'ReLoq C 0.2.197\n\nNewest fixes.')
         self.assertEqual(select([release('0.2.197', None)], '0.2.196').release_notes, '')
@@ -119,36 +119,36 @@ class Updates(unittest.TestCase):
         for values in [dict(digest=None), dict(digest='sha1:' + '0'*40), dict(size=0),
                        dict(size=130*1024*1024), dict(size=True),
                        dict(browser_download_url=self.asset['browser_download_url'].replace('github.com', 'example.net')),
-                       dict(browser_download_url=self.asset['browser_download_url'].replace('/hozosch/', '/someone/'))]:
+                       dict(browser_download_url=self.asset['browser_download_url'].replace('/leibylucw/', '/hozosch/'))]:
             with self.subTest(values=values), self.assertRaises(ValueError):
                 select([{'assets': [{**self.asset, **values}]}], '0.2.196')
 
     def test_older_version_numbers_with_stable_filename(self):
-        name = 'reloq-c-synth-x64-1.0.0.nvda-addon'
+        name = 'eloqution-synth-x64-1.0.0.nvda-addon'
         asset = {**self.asset, 'name': name, 'browser_download_url':
-                 'https://github.com/hozosch/Reloq-C/releases/download/v1.0/' + name}
+                 'https://github.com/leibylucw/Eloqution/releases/download/v1.0/' + name}
         for installed in ('0.2.192', '0.2.204', '0.2.205'):
             self.assertEqual(select([{'assets': [asset]}], installed).version, '1.0.0')
         self.assertIsNone(select([{'assets': [asset]}], '1.0.0'))
 
     def test_version_ordering_for_stable_filename(self):
-        name = 'reloq-c-synth-x64-1.0.1.nvda-addon'
+        name = 'eloqution-synth-x64-1.0.1.nvda-addon'
         asset = {**self.asset, 'name': name, 'browser_download_url':
-                 'https://github.com/hozosch/Reloq-C/releases/download/v1.0.1/' + name}
+                 'https://github.com/leibylucw/Eloqution/releases/download/v1.0.1/' + name}
         self.assertEqual(select([{'assets': [asset]}], '1.0.0').version, '1.0.1')
         self.assertIsNone(select([{'assets': [asset]}], '1.0.1'))
 
     def test_132_is_an_update_even_for_legacy_131_without_build_date(self):
-        name = 'reloq-c-synth-x64-1.3.2.nvda-addon'
+        name = 'eloqution-synth-x64-1.3.2.nvda-addon'
         asset = {**self.asset, 'name': name, 'browser_download_url':
-                 'https://github.com/hozosch/Reloq-C/releases/download/v1.3.2/' + name}
+                 'https://github.com/leibylucw/Eloqution/releases/download/v1.3.2/' + name}
         self.assertEqual(select([{'assets': [asset]}], '1.3.1', 0).version, '1.3.2')
         self.assertIsNone(select([{'assets': [asset]}], '1.3.2', 0))
 
     def test_same_version_requires_a_later_build_marker(self):
         asset = self.asset
-        old = {'body': '<!-- ReLoq-C build:1700000000 -->', 'assets': [asset]}
-        new = {'body': 'Release notes\n\n<!-- ReLoq-C build:1700000600 -->', 'assets': [asset]}
+        old = {'body': '<!-- Eloqution build:1700000000 -->', 'assets': [asset]}
+        new = {'body': 'Release notes\n\n<!-- Eloqution build:1700000600 -->', 'assets': [asset]}
         self.assertIsNone(select([old], '0.2.197', 1700000000))
         self.assertEqual(select([new], '0.2.197', 1700000000).build_epoch, 1700000600)
         self.assertEqual(select([new, old], '0.2.197', 1699999999).build_epoch, 1700000600)
@@ -156,9 +156,9 @@ class Updates(unittest.TestCase):
                                 '0.2.197', 1700000000).build_epoch, 1700000600)
         self.assertIsNone(select([new], '0.2.197', 0))
         self.assertIsNone(select([{'body': '', 'assets': [asset]}], '0.2.197', 1700000000))
-        duplicate = new['body'] + '\n<!-- ReLoq-C build:1700000700 -->'
+        duplicate = new['body'] + '\n<!-- Eloqution build:1700000700 -->'
         self.assertIsNone(select([{'body': duplicate, 'assets': [asset]}], '0.2.197', 1700000000))
-        self.assertIsNone(select([{'body': '<!-- ReLoq-C build:999999999999 -->', 'assets': [asset]}], '0.2.197', 1700000000))
+        self.assertIsNone(select([{'body': '<!-- Eloqution build:999999999999 -->', 'assets': [asset]}], '0.2.197', 1700000000))
         candidate = select([new], '0.2.197', 1700000000)
         self.assertEqual(candidate.identity, '0.2.197@1700000600')
         with tempfile.TemporaryDirectory() as folder:
@@ -167,7 +167,7 @@ class Updates(unittest.TestCase):
     def test_installed_build_is_read_from_addon_metadata(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            module = root / 'synthDrivers/reloqC/_reloq_updates.py'
+            module = root / 'synthDrivers/eloqution/_reloq_updates.py'
             module.parent.mkdir(parents=True)
             (root / 'doc').mkdir()
             metadata = root / 'doc/source.json'
@@ -214,7 +214,7 @@ class Updates(unittest.TestCase):
         self.assertIsNone(select([{'prerelease': True, 'assets': [self.asset]}], '0.2.196'))
 
     def test_settings_check_download_and_native_installer_handoff(self):
-        source = Path(__file__).resolve().parents[1] / 'addon/synth/globalPlugins/reloqCDictionaries/__init__.py'
+        source = Path(__file__).resolve().parents[1] / 'addon/synth/globalPlugins/eloqutionDictionaries/__init__.py'
         tree = ast.parse(source.read_text())
         panel_code = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == 'EloquenceSettingsPanel')
         class Control:
@@ -231,7 +231,7 @@ class Updates(unittest.TestCase):
             with self.subTest(wrong_identity=wrong_identity, closed=closed, corrupt=corrupt, outcome=outcome):
                 output = io.BytesIO()
                 with zipfile.ZipFile(output, 'w') as archive:
-                    archive.writestr('manifest.ini', json.dumps(dict(name='other' if wrong_identity else 'reloqC', version='0.2.197')))
+                    archive.writestr('manifest.ini', json.dumps(dict(name='other' if wrong_identity else 'eloqution', version='0.2.197')))
                 data = output.getvalue()
                 asset = {**self.asset, 'size': len(data), 'digest': 'sha256:' + hashlib.sha256(data).hexdigest()}
                 candidate = select([{'assets': [asset]}], '0.2.196')
@@ -243,7 +243,7 @@ class Updates(unittest.TestCase):
                 def bundle(path):
                     with zipfile.ZipFile(path) as archive:
                         return types.SimpleNamespace(manifest=json.loads(archive.read('manifest.ini')))
-                adapter = types.ModuleType('synthDrivers.reloqC')
+                adapter = types.ModuleType('synthDrivers.eloqution')
                 adapter._reloq_updates = types.SimpleNamespace(check=lambda v: candidate, download=transfer)
                 install_module = types.ModuleType('gui.addonGui')
                 def native_install(parent, path):
@@ -265,7 +265,7 @@ class Updates(unittest.TestCase):
                         function(*args)
                 install_module.installAddon = native_install
                 install_module.promptUserForRestart = prompt_restart
-                modules = {'synthDrivers': types.ModuleType('synthDrivers'), 'synthDrivers.reloqC': adapter,
+                modules = {'synthDrivers': types.ModuleType('synthDrivers'), 'synthDrivers.eloqution': adapter,
                            'gui': types.ModuleType('gui'), 'gui.addonGui': install_module}
                 environment = dict(SettingsPanel=object, _=lambda s: s, weakref=weakref, tempfile=tempfile,
                     threading=types.SimpleNamespace(Thread=Thread), addonHandler=types.SimpleNamespace(AddonBundle=bundle),
@@ -274,7 +274,7 @@ class Updates(unittest.TestCase):
                 exec(compile(ast.Module(body=[panel_code], type_ignores=[]), str(source), 'exec'), environment)
                 panel = environment['EloquenceSettingsPanel']()
                 panel.package_update = None; panel.package_pending = False; panel.closing = False
-                panel.installed_name = 'reloqC'; panel.installed_version = '0.2.196'
+                panel.installed_name = 'eloqution'; panel.installed_version = '0.2.196'
                 panel.package_button = Control(); panel.package_status = Control()
                 with patch.dict(sys.modules, modules):
                     panel.on_package_update(None)
@@ -289,7 +289,7 @@ class Updates(unittest.TestCase):
                 self.assertTrue(all(not path.exists() for path in paths))
 
     def test_automatic_offer_checks_consent_and_package_identity(self):
-        source = Path(__file__).resolve().parents[1] / 'addon/synth/globalPlugins/reloqCDictionaries/__init__.py'
+        source = Path(__file__).resolve().parents[1] / 'addon/synth/globalPlugins/eloqutionDictionaries/__init__.py'
         tree = ast.parse(source.read_text())
         code = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == 'GlobalPlugin')
         class Thread:
@@ -304,7 +304,7 @@ class Updates(unittest.TestCase):
                 output=io.BytesIO()
                 with zipfile.ZipFile(output,'w') as archive:
                     archive.writestr('manifest.ini',json.dumps(dict(
-                        name='wrong' if wrong_identity else 'reloqC',version='0.2.197')))
+                        name='wrong' if wrong_identity else 'eloqution',version='0.2.197')))
                 data=output.getvalue()
                 asset={**self.asset,'size':len(data),'digest':'sha256:'+hashlib.sha256(data).hexdigest()}
                 candidate=select([{'assets':[asset]}],'0.2.196')
@@ -315,7 +315,7 @@ class Updates(unittest.TestCase):
                 def bundle(path):
                     with zipfile.ZipFile(path) as archive:
                         return types.SimpleNamespace(manifest=json.loads(archive.read('manifest.ini')))
-                adapter=types.ModuleType('synthDrivers.reloqC')
+                adapter=types.ModuleType('synthDrivers.eloqution')
                 adapter._reloq_updates=types.SimpleNamespace(download=transfer)
                 installer=types.ModuleType('gui.addonGui')
                 def native_install(parent,path):
@@ -337,15 +337,15 @@ class Updates(unittest.TestCase):
                 gui.messageBox=lambda message,*a,**kw:messages.append(message) or (1 if consent else 0)
                 wx=types.SimpleNamespace(CallAfter=lambda f,*a:pending.append((f,a)),YES=1,YES_NO=2,ICON_QUESTION=4,OK=8,ICON_ERROR=16)
                 environment=dict(globalPluginHandler=types.SimpleNamespace(GlobalPlugin=object),_=lambda s:s,
-                    wx=wx,gui=gui,config=types.SimpleNamespace(conf={'reloqCUpdates':{'automatic':enabled,'lastOffered':''}}),
+                    wx=wx,gui=gui,config=types.SimpleNamespace(conf={'eloqutionUpdates':{'automatic':enabled,'lastOffered':''}}),
                     threading=types.SimpleNamespace(Thread=Thread),tempfile=tempfile,
                     addonHandler=types.SimpleNamespace(AddonBundle=bundle),ui=types.SimpleNamespace(message=lambda s:None),
                     show_update_dialog=lambda parent, update, **kw: offers.append((update,kw)) or consent)
-                modules={'synthDrivers':types.ModuleType('synthDrivers'),'synthDrivers.reloqC':adapter,
+                modules={'synthDrivers':types.ModuleType('synthDrivers'),'synthDrivers.eloqution':adapter,
                          'gui':gui,'gui.addonGui':installer}
                 exec(compile(ast.Module(body=[code],type_ignores=[]),str(source),'exec'),environment)
                 plugin=environment['GlobalPlugin'].__new__(environment['GlobalPlugin'])
-                plugin._closed=False;plugin._offered=set();plugin._addon_name='reloqC'
+                plugin._closed=False;plugin._offered=set();plugin._addon_name='eloqution'
                 with patch.dict(sys.modules,modules):
                     plugin._offer_update(candidate)
                     flush()
@@ -360,7 +360,7 @@ class Updates(unittest.TestCase):
                     self.assertTrue(offers[0][1]['background'])
 
     def test_manual_update_dialog_accepts_or_defers_without_extra_click(self):
-        source = Path(__file__).resolve().parents[1] / 'addon/synth/globalPlugins/reloqCDictionaries/__init__.py'
+        source = Path(__file__).resolve().parents[1] / 'addon/synth/globalPlugins/eloqutionDictionaries/__init__.py'
         tree = ast.parse(source.read_text())
         panel_code = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == 'EloquenceSettingsPanel')
         class Control:
@@ -380,9 +380,9 @@ class Updates(unittest.TestCase):
                 def transfer(update, folder):
                     calls.append(update)
                     raise ValueError('test download')
-                adapter = types.ModuleType('synthDrivers.reloqC')
+                adapter = types.ModuleType('synthDrivers.eloqution')
                 adapter._reloq_updates = types.SimpleNamespace(check=lambda v: candidate, download=transfer)
-                modules = {'synthDrivers': types.ModuleType('synthDrivers'), 'synthDrivers.reloqC': adapter}
+                modules = {'synthDrivers': types.ModuleType('synthDrivers'), 'synthDrivers.eloqution': adapter}
                 environment = dict(SettingsPanel=object, _=lambda s: s, weakref=weakref, tempfile=tempfile,
                     threading=types.SimpleNamespace(Thread=Thread), addonHandler=types.SimpleNamespace(),
                     wx=types.SimpleNamespace(CallAfter=lambda fn, *args: pending.append((fn, args))),
@@ -390,7 +390,7 @@ class Updates(unittest.TestCase):
                 exec(compile(ast.Module(body=[panel_code], type_ignores=[]), str(source), 'exec'), environment)
                 panel = environment['EloquenceSettingsPanel']()
                 panel.package_update = None; panel.package_pending = False; panel.closing = False
-                panel.installed_name = 'reloqC'; panel.installed_version = '0.2.196'
+                panel.installed_name = 'eloqution'; panel.installed_version = '0.2.196'
                 panel.package_button = Control(); panel.package_status = Control()
                 with patch.dict(sys.modules, modules):
                     panel.on_package_update(None)

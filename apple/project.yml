@@ -1,8 +1,8 @@
-# XcodeGen specification for the ReLoq C iOS and macOS apps.
+# XcodeGen specification for the Eloqution iOS and macOS apps.
 # Generate the Xcode project with:  cd apple && xcodegen
-name: ReLoq
+name: Eloqution
 options:
-  bundleIdPrefix: org.reloq.tts
+  bundleIdPrefix: io.github.leibylucw
   deploymentTarget:
     iOS: "16.0"
     macOS: "13.0"
@@ -13,8 +13,8 @@ configFiles:
   Release: Base.xcconfig
 settings:
   base:
-    MARKETING_VERSION: 2.7.0
-    CURRENT_PROJECT_VERSION: 8
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "5.0"
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     "RELOQ_APP_GROUP[sdk=iphoneos*]": group.$(RELOQ_BUNDLE_ID)
@@ -33,7 +33,7 @@ aggregateTargets:
         basedOnDependencyAnalysis: false
 
 targets:
-  ReLoq:
+  Eloqution:
     type: application
     platform: [iOS, macOS]
     sources:
@@ -48,12 +48,12 @@ targets:
       - path: Shared
     dependencies:
       - target: ReLoqCore
-      - target: ReLoqVoices_${platform}
+      - target: EloqutionVoices_${platform}
       - framework: ../build/apple/ReLoq.xcframework
         embed: false
     settings:
       base:
-        PRODUCT_NAME: ReLoq C
+        PRODUCT_NAME: Eloqution
         PRODUCT_BUNDLE_IDENTIFIER: $(RELOQ_BUNDLE_ID)
         INFOPLIST_FILE: App/Info.plist
         GENERATE_INFOPLIST_FILE: YES
@@ -81,7 +81,7 @@ targets:
           cp reference-apple/behavior-0.2.83/input/SCOWL-Copyright.txt "$dst/SCOWL-Copyright.txt"
     scheme: {}
 
-  ReLoqVoices:
+  EloqutionVoices:
     type: app-extension
     platform: [iOS, macOS]
     sources:
@@ -96,7 +96,7 @@ targets:
         embed: false
     settings:
       base:
-        PRODUCT_NAME: ReLoqVoices
+        PRODUCT_NAME: EloqutionVoices
         PRODUCT_BUNDLE_IDENTIFIER: $(RELOQ_BUNDLE_ID).voices
         INFOPLIST_FILE: Extension/Info.plist
         CODE_SIGN_ENTITLEMENTS: Entitlements/Extension-${platform}.entitlements

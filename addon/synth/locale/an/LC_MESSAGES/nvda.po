@@ -1,7 +1,7 @@
-# Translations reuse ReLoq C platform UI wording and standard locale names.
+# Translations reuse Eloqution platform UI wording and standard locale names.
 # Current messages are translated; native-speaker review is still needed.
 msgid ""
-msgstr "Project-Id-Version: ReLoq C 1.4.1\nLanguage: an\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: Eloqution 1.4.1\nLanguage: an\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
 msgid "&Add file…"
 msgstr "&Adhibir fichero…"
@@ -195,18 +195,18 @@ msgstr "Editar o diccionario d'o NVDA…"
 msgid "Eloquence"
 msgstr "Eloquence"
 
-msgid "ReLoq C"
-msgstr "ReLoq C"
+msgid "Eloqution"
+msgstr "Eloqution"
 
 #, python-format
-msgid "ReLoq C version %s is available. Download and install it?"
-msgstr "A versión %s d'ReLoq C ye disponible. Deseyas descargar-la y instalar-la?"
+msgid "Eloqution version %s is available. Download and install it?"
+msgstr "A versión %s d'Eloqution ye disponible. Deseyas descargar-la y instalar-la?"
 
-msgid "ReLoq C: Persian and Pinglish test"
-msgstr "ReLoq C: preba de persa y pinglish"
+msgid "Eloqution: Persian and Pinglish test"
+msgstr "Eloqution: preba de persa y pinglish"
 
-msgid "ReLoq C: fifteen language variants"
-msgstr "ReLoq C: quinze variedatz d'idioma"
+msgid "Eloqution: fifteen language variants"
+msgstr "Eloqution: quinze variedatz d'idioma"
 
 msgid "Eloquence files are saved with OK or Apply. NVDA imports and edits take effect immediately."
 msgstr "Os fichers d'Eloquence s'alzan con Aceptar u Aplicar. As importacions y edicions d'o NVDA s'aplican immediatament."
@@ -412,8 +412,8 @@ msgstr "Borrar ista copia importada? O diccionario orichinal se conservará."
 msgid "Rou&ghness"
 msgstr "&Aspereza"
 
-msgid "Select ReLoq C as the synthesizer first."
-msgstr "Triga primero ReLoq C como sintetizador."
+msgid "Select Eloqution as the synthesizer first."
+msgstr "Triga primero Eloqution como sintetizador."
 
 msgid "Shorten pa&uses"
 msgstr "Achiquir as &pausas"
@@ -588,3 +588,30 @@ msgstr "Restablir a duración predeterminada d'as pausas"
 
 msgid "Pause durations reset. Choose Apply or OK to save."
 msgstr "Pausas restablidas. Triga Aplicar u Acceptar ta alzar os cambios."
+
+msgid "Volume gain"
+msgstr "Ganancia de volumen"
+
+msgid "Voice model"
+msgstr "Modelo de voz"
+
+msgid "Off"
+msgstr "Desactivau"
+
+msgid "Male"
+msgstr "Masculín"
+
+msgid "Female"
+msgstr "Feminín"
+
+msgid "Use a fixed E&CI speed"
+msgstr "Fer servir una velocidat E&CI fixa"
+
+msgid "ECI speed (0–250):"
+msgstr "Velocidat ECI (0–250):"
+
+msgid "Fixed ECI speed off; using the normal rate scale."
+msgstr "Velocidat ECI fixa desactivada; se fa servir l'escala normal."
+
+msgid "%s (build %s)"
+msgstr "%s (compilación %s)"

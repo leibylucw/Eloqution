@@ -187,7 +187,7 @@ def say_all_continues(sequence):
 
 
 def register_remote_commands():
-    """Let NVDA Remote reconstruct our commands when ReLoq is on both ends.
+    """Let NVDA Remote reconstruct our commands when Eloqution is on both ends.
 
     NVDA Remote resolves serialized command class names in speech.commands.
     Without these aliases it silently drops protected text, including whole
