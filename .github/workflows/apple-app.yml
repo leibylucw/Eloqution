@@ -53,8 +53,8 @@ jobs:
     concurrency:
       group: apple-app-${{ github.ref }}
       cancel-in-progress: true
-    # Keep the separate native test on Apple silicon and build the universal apps on Intel.
-    runs-on: macos-15-intel
+    # Apple silicon only: the apps have no Intel build.
+    runs-on: macos-15
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v7
@@ -173,8 +173,8 @@ jobs:
         run: |
           mac="$RUNNER_TEMP/dd-macos/Build/Products/Release/Eloqution.app/Contents"
           ios="$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/Eloqution.app"
-          lipo "$mac/MacOS/Eloqution" -verify_arch arm64 x86_64
-          lipo "$mac/PlugIns/EloqutionVoices.appex/Contents/MacOS/EloqutionVoices" -verify_arch arm64 x86_64
+          lipo "$mac/MacOS/Eloqution" -verify_arch arm64
+          lipo "$mac/PlugIns/EloqutionVoices.appex/Contents/MacOS/EloqutionVoices" -verify_arch arm64
           lipo "$ios/Eloqution" -verify_arch arm64
           lipo "$ios/PlugIns/EloqutionVoices.appex/EloqutionVoices" -verify_arch arm64
       - name: Verify the macOS signature and inspect extension discovery

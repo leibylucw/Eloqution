@@ -27,6 +27,7 @@ The NVDA add-on and the iOS and Mac app now share one version, one build number 
 - **Give dictionaries priority over camel case** and **Reset pause durations to defaults** are available.
 - Settings have the same names as in NVDA, and the app shows its version and build.
 - Volume gain now runs in the shared engine.
+- The Mac app is for Apple silicon only. Intel Macs are no longer supported.
 
 ## Differences that remain
 

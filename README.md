@@ -54,7 +54,7 @@ Choose the package for your platform from the [latest release](https://github.co
 | Windows SAPI5 | `-setup.exe` | Installs x64 and x86 voices together on compatible Windows |
 | Linux Speech Dispatcher | `-linux-x64-*.tar.gz` or `-linux-arm64-*.tar.gz` | x86-64 or ARM64, glibc 2.35+, Speech Dispatcher 0.11+ |
 | Linda on Linux | `-synth-linux-x64-*.nvda-addon` or `-synth-linux-arm64-*.nvda-addon` | x86-64 or ARM64, glibc 2.35+ and Linda |
-| macOS | Universal ZIP, ad-hoc signed | macOS 13 or later, Apple silicon or Intel |
+| macOS | ZIP, ad-hoc signed | macOS 13 or later, Apple silicon |
 | iPhone and iPad | Unsigned IPA, requires signing | iOS or iPadOS 16 or later |
 
 See the [Apple signing instructions](apple/README.md#signing) for shared settings and dictionaries. For Linux installation instructions, see the [Linux guide](linux/README.md). If you are upgrading directly from the published 1.1 NVDA or Android package, consult the [1.1.1 transition notes](docs/releases/1.1.1.md) for the one-time identity change. Source archives are for developers and are not installable packages.
@@ -118,7 +118,7 @@ The [Android instructions](android/README.md) explain installation, building and
 
 ## iOS and macOS
 
-Eloqution runs on iPhone, iPad and Mac as a system speech voice for VoiceOver, Spoken Content and apps that use `AVSpeechSynthesizer`. It's an Audio Unit speech synthesis extension with a companion settings app. Apple and Android list Mandarin for mainland China (zh-CN) and Taiwan (zh-TW) separately. NVDA combines both writing systems into one Mandarin entry. This gives Apple 17 language choices and NVDA 16, with eight voice presets each. The project also builds for Intel Macs. We recommend iOS 17 or later and macOS 14 or later. See the [Apple instructions](apple/README.md) for setup and building with Xcode.
+Eloqution runs on iPhone, iPad and Mac as a system speech voice for VoiceOver, Spoken Content and apps that use `AVSpeechSynthesizer`. It's an Audio Unit speech synthesis extension with a companion settings app. Apple and Android list Mandarin for mainland China (zh-CN) and Taiwan (zh-TW) separately. NVDA combines both writing systems into one Mandarin entry. This gives Apple 17 language choices and NVDA 16, with eight voice presets each. We recommend iOS 17 or later and macOS 14 or later. See the [Apple instructions](apple/README.md) for setup and building with Xcode.
 
 ## Linux
 

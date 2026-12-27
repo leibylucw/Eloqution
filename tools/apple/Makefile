@@ -12,10 +12,10 @@ ARCH ?= arm64
 OPT ?= -O2 -flto=thin
 RULE_OPT ?= -Os
 
-# The simulator and macOS libraries are universal (Apple silicon and Intel).
+# Apple silicon only; Intel Macs are not supported.
 ARCHS_ios := arm64
-ARCHS_ios-sim := arm64 x86_64
-ARCHS_macos := arm64 x86_64
+ARCHS_ios-sim := arm64
+ARCHS_macos := arm64
 
 ifeq ($(PLATFORM),ios)
 SDK := iphoneos
