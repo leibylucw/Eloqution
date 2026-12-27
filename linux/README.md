@@ -39,6 +39,8 @@ Each language offers the eight presets, named `<Preset> (<Language>)`, for examp
 
 Speech Dispatcher's rate, pitch, pitch range and volume work relative to the preset. Rate 0 is the engine's normal speed; the top of the range reaches the NVDA add-on's rate boost.
 
+Set `UniversalRate 1` in `reloq.conf` to put the rate on ReLoq's own 0–100 scale, so that a rate in Orca sounds the same as in ReLoq on other platforms. It is off by default. The normal rate then becomes ECI speed 95 instead of 50, also for other Speech Dispatcher clients. If you use rate boost elsewhere, also set `RateBoost 1`. Reload the module after editing.
+
 ### Settings
 
 Settings that Speech Dispatcher does not send, such as the sample rate, pause shortening, mellow mode, question intonation and pronunciation dictionaries, are in `reloq.conf`: `/etc/speech-dispatcher/modules/reloq.conf` for a system installation or `~/.config/speech-dispatcher/modules/reloq.conf` for a user installation. Each setting is explained there. An update keeps your edited file.

@@ -945,6 +945,9 @@ int ECICALL eciInsertIndex(ECIHand handle, int index)
 int ECICALL eciUnicodeIsEmoji(uint32_t codepoint)
 {return reloq_unicode_is_emoji(codepoint);}
 
+int ECICALL eciSpeedFromRate(int rate,int boost)
+{return reloq_voice_speed_from_rate(rate,boost);}
+
 int ECICALL eciInsertPitch(ECIHand handle, int native_pitch)
 {
     struct reloq_eci_engine *e = handle;

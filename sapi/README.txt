@@ -84,6 +84,13 @@ speed. Choose the pitch in ECI units 0–100 or in hertz; this is the same base
 pitch also shown in the main window. Volume uses 0–100. These settings affect only
 ReLoq C and can be enabled separately for each language or shared across them.
 
+“Use universal speech rate” in the same dialog is off by default. It puts the
+application's rate on ReLoq's own 0–100 scale, which is the same on every
+platform that supports it: SAPI -10 is 0 (ECI 40), 0 is 50 (ECI 95) and +10 is
+100 (ECI 150). Speed boost then covers ECI 64–250 instead of multiplying by
+1.6; set it the same way everywhere. SAPI has only 21 rates, so they are 5
+apart. It has no effect while ReLoq uses its own speed.
+
 Choose “Equalizer” for bass, midrange, treble and presets. The “Advanced
 filters” dialog edits one of five independently enabled filters at a time:
 frequency 1–24000 Hz, gain -12 to +12 dB, and bandwidth 10–400 percent

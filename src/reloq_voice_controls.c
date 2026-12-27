@@ -54,7 +54,7 @@ static double interpolate(const struct anchor *anchors, size_t count,
     return anchors[count-1].value;
 }
 
-int reloq_voice_speed_from_nvda(int percent, int boost)
+int reloq_voice_speed_from_rate(int percent, int boost)
 {
     if (percent < 0 || percent > 100 || (boost != 0 && boost != 1)) return -1;
     if (boost) {
@@ -64,7 +64,7 @@ int reloq_voice_speed_from_nvda(int percent, int boost)
         return native;
     }
     int product=110*percent, native=40+product/100, remainder=product%100;
-    /* NVDA rounds ties to the nearest even integer. */
+    /* Ties round to even, as in all released NVDA add-ons. */
     if(remainder>50||(remainder==50&&(native&1)))++native;
     return native;
 }

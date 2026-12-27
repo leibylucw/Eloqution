@@ -10,4 +10,11 @@ static int sapi_native_speed(int32_t rate,int32_t adjustment,int boost)
     if(boost){native=(8*native+2)/5;if(native>250)native=250;}
     return (int)native;
 }
+/* The combined SAPI rate on ReLoq's universal 0..100 scale: -10..10 covers it
+ * in steps of five, which is also how NVDA's SAPI5 driver sends its rate. */
+static inline int sapi_rate_percent(int32_t rate,int32_t adjustment)
+{
+    int64_t percent=50+5*((int64_t)rate+adjustment);
+    return percent<0?0:percent>100?100:(int)percent;
+}
 #endif

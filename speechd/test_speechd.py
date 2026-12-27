@@ -358,6 +358,20 @@ def main():
             assert module.speak(ssml)[2] == ["first", "second"]
         finally:
             assert module.close() == 0
+        # Orca sends its 0..100 rate as 2 * rate - 100.
+        rates = ((-100, 40, 64), (0, 95, 157), (50, 122, 203), (100, 150, 250))
+        for boost in (0, 1):
+            custom.write_text(f"UniversalRate 1\nRateBoost {boost}\n")
+            module = start(binary, str(custom))
+            try:
+                for rate, *speeds in rates:
+                    module.set(rate=str(rate))
+                    matched = module.speak(text)[0]
+                    assert matched, rate
+                    if direct:
+                        assert matched == direct.speak(0x10000, text, speed=speeds[boost]), (rate, boost)
+            finally:
+                assert module.close() == 0
         custom.write_text("SampleRate 22050\nPauseMode 7\nNoSuchSetting 1\n"
                           'DictionaryDirectory "/nonexistent/reloq"\n')
         module = start(binary, str(custom))

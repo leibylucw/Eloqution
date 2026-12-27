@@ -9,6 +9,7 @@ from __future__ import annotations
 from bisect import bisect_left
 from collections import OrderedDict, deque
 import ctypes
+from functools import lru_cache
 import inspect
 import json
 import math
@@ -151,17 +152,24 @@ def _is_isolated_unicode(sequence):
     return found
 
 
-def _native_speed(percent, boost=False):
-    """Match the reference NVDA driver's ECI 40..150 normal range.
+@lru_cache(maxsize=None)
+def _speed_lookup():
+    """The engine's rate conversion. It needs no handle, so any thread may use
+    it; check() has already loaded the library into this process."""
+    loader = ctypes.CDLL if DLL == LINUX_LIBRARY else ctypes.WinDLL
+    lookup = loader(str(DLL)).eciSpeedFromRate
+    lookup.argtypes, lookup.restype = (ctypes.c_int, ctypes.c_int), ctypes.c_int
+    return lookup
 
-    Rate boost is an independent extension and retains its existing range.
-    """
+
+def _native_speed(percent, boost=False):
+    """Look up a 0..100 rate on the engine's universal speech rate scale."""
     if not isinstance(percent, int) or isinstance(percent, bool) or not 0 <= percent <= 100:
         raise ValueError("rate must be from 0 to 100")
-    if boost:
-        value = 40 + (116 * percent + 50) // 100
-        return min(250, (8 * value + 2) // 5)
-    return round(float(percent) / 100 * 110 + 40)
+    speed = _speed_lookup()(percent, int(bool(boost)))
+    if speed < 0:
+        raise RuntimeError(f"the engine rejected rate {percent}")
+    return speed
 
 
 def _command_pitch(command, base_pitch):

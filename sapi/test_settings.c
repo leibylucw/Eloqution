@@ -138,6 +138,14 @@ int main(void)
     s.pauses=3;s.pause_ms[0]=5000;s.pause_ms[4]=0;s.read_emoji=0;
     assert(sapi_settings_write(0x40000,&s)==S_OK);
     assert(sapi_settings_read(0x40000,&s)==S_OK&&s.pauses==3&&s.pause_ms[0]==5000&&!s.pause_ms[4]&&!s.read_emoji);
+    /* 2.7.0 ends before universal_rate, which then defaults to off. */
+    s.universal_rate=1;
+    assert(!RegSetValueExW(key,L"Settings",0,REG_BINARY,(const BYTE *)&s,offsetof(struct sapi_settings,universal_rate)));
+    assert(sapi_settings_read(0x40000,&s)==S_OK&&!s.universal_rate&&s.pauses==3&&!s.read_emoji);
+    s.universal_rate=1;assert(sapi_settings_write(0x40000,&s)==S_OK);
+    assert(sapi_settings_read(0x40000,&s)==S_OK&&s.universal_rate==1);
+    s.universal_rate=2;assert(sapi_settings_write(0x40000,&s)==E_INVALIDARG);
+    s.universal_rate=0;
     s.pause_ms[0]=5001;assert(sapi_settings_write(0x40000,&s)==E_INVALIDARG);
     s.pause_ms[0]=800;s.pauses=0;s.read_emoji=1;
     s.digit_threshold=0;assert(sapi_settings_write(0x40000,&s)==E_INVALIDARG);

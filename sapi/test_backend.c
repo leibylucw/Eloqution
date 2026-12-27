@@ -273,6 +273,17 @@ int main(int argc,char **argv)
         own.speed_override=0;own.boost=0;struct site different_rate=site_new();different_rate.speed=10;
         assert(SUCCEEDED(sapi_backend_speak(b,&own,0,&out,&bfrag,&different_rate.iface)));
         assert(different_rate.count!=left.count);
+        /* The universal rate: SAPI +5 is 75%, native 122, or 203 with boost. */
+        for(DWORD boost=0;boost<2;++boost){
+            struct sapi_settings fixed=own,matched=own;
+            fixed.speed_override=1;fixed.speed_value=boost?203:122;
+            matched.universal_rate=1;matched.boost=boost;
+            SPVTEXTFRAG plain=bfrag;plain.State.RateAdj=0;
+            struct site expected=site_new(),actual=site_new();actual.speed=5;
+            assert(SUCCEEDED(sapi_backend_speak(b,&fixed,0,&out,&plain,&expected.iface)));
+            assert(SUCCEEDED(sapi_backend_speak(b,&matched,0,&out,&plain,&actual.iface)));
+            same(&expected,&actual);free(expected.pcm);free(actual.pcm);cases+=2;
+        }
         own.speed_override=1;own.pitch_override=0;struct site different_pitch=site_new();
         assert(SUCCEEDED(sapi_backend_speak(b,&own,0,&out,&bfrag,&different_pitch.iface)));
         assert(different_pitch.count==left.count&&hash(different_pitch.pcm,different_pitch.count)!=hash(left.pcm,left.count));

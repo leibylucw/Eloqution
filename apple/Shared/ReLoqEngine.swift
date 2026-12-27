@@ -295,7 +295,7 @@ final class ReLoqEngine {
         _ = eciSetParam(handle, ECI.nativeVolume, clamp(Double(voice.volume) * volumeFactor, 0, 100))
         let speed: Int
         if settings.systemRate {
-            speed = ReLoqVoiceMath.targetSpeed(prosody.rate * (settings.rateBoost ? 1.6 : 1))
+            speed = ReLoqVoiceMath.requestedSpeed(prosody.rate, settings: settings)
         } else {
             speed = settings.manualSpeed
         }
