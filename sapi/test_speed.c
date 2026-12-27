@@ -12,5 +12,11 @@ int main(void)
     assert(sapi_native_speed(-10,INT_MIN,0)==0);
     assert(sapi_native_speed(0,0,1)==96);
     assert(sapi_native_speed(10,0,1)==250);
-    puts("{\"reference_rate_checks\":27,\"sapi_zero_native\":60,\"native_minimum\":0,\"native_maximum\":250}");return 0;
+    /* The universal rate: -10..10 is 0..100% in steps of five, clamped after adding. */
+    for(int rate=-10;rate<=10;++rate)assert(sapi_rate_percent(rate,0)==50+5*rate);
+    assert(sapi_rate_percent(0,5)==75);
+    assert(sapi_rate_percent(10,5)==100);
+    assert(sapi_rate_percent(-10,INT_MIN)==0);
+    assert(sapi_rate_percent(INT_MAX,INT_MAX)==100);
+    puts("{\"reference_rate_checks\":27,\"universal_rate_checks\":25,\"sapi_zero_native\":60,\"native_minimum\":0,\"native_maximum\":250}");return 0;
 }

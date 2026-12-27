@@ -17,7 +17,8 @@ enum {LANGUAGE=100,PROFILE,GENDER,RATE,PAUSES,PITCH,INFLECTION,HEAD,ROUGH,BREATH
       OWN_PITCH_VALUE,OWN_PITCH_HZ_VALUE,PITCH_LABEL,PITCH_GROUP_CONTROL,
       EQ_DIALOG,EQ_ENABLED,EQ_PRESET,EQ_LOW,EQ_MID,EQ_HIGH,EQ_ADVANCED,
       FILTER_SELECT,FILTER_ENABLED,FILTER_FREQ,FILTER_GAIN,FILTER_WIDTH,UPDATE_SETTINGS,ORIGINAL_ACOUSTIC_CLOCK,OWN_DICTIONARIES,
-      WORD_SEGMENTATION,CAMEL_CASE,REDUCED_PITCH_DECLINATION,IGNORE_SSML,SMART_SYMBOLS,SMART_EMOJI,NUMBER_MODE,DIGIT_THRESHOLD,READ_EMOJI,PAUSE_DIALOG,PAUSE_FIRST};
+      WORD_SEGMENTATION,CAMEL_CASE,REDUCED_PITCH_DECLINATION,IGNORE_SSML,SMART_SYMBOLS,SMART_EMOJI,NUMBER_MODE,DIGIT_THRESHOLD,READ_EMOJI,PAUSE_DIALOG,PAUSE_FIRST,
+      UNIVERSAL_RATE=PAUSE_FIRST+10};
 #define DICTIONARY_DONE (WM_APP+31)
 struct dictionary_task {HWND window;HMODULE module;DWORD source;BOOL automatic;const struct sapi_ui *ui;};
 static void dictionary_message(const struct sapi_ui *ui,LPARAM info,WCHAR *message,size_t length)
@@ -167,6 +168,7 @@ static void commit_pitch(HWND w,struct dialog *d,BOOL restore_invalid)
 static void override_enable(HWND w,const struct dialog *d)
 {
     BOOL speed=d->s.speed_override!=0,pitch=d->s.pitch_override!=0;
+    EnableWindow(GetDlgItem(w,UNIVERSAL_RATE),!speed);
     EnableWindow(GetDlgItem(w,OWN_RATE_ECI),speed);
     EnableWindow(GetDlgItem(w,OWN_RATE_WPM),speed);
     EnableWindow(GetDlgItem(w,OWN_RATE_VALUE),speed&&!d->s.speed_wpm_enabled);
@@ -215,23 +217,25 @@ static INT_PTR CALLBACK override_proc(HWND w,UINT message,WPARAM wp,LPARAM lp)
          * persistence until every control has received its stored value. */
         d->loading=1;
         SetWindowTextW(w,T(OVERRIDES_TITLE));
-        RECT frame={0,0,620,315};AdjustWindowRectEx(&frame,(DWORD)GetWindowLongPtrW(w,GWL_STYLE),FALSE,0);
+        RECT frame={0,0,620,345};AdjustWindowRectEx(&frame,(DWORD)GetWindowLongPtrW(w,GWL_STYLE),FALSE,0);
         SetWindowPos(w,NULL,0,0,frame.right-frame.left,frame.bottom-frame.top,SWP_NOMOVE|SWP_NOZORDER);
         check(w,OWN_RATE,T(OWN_RATE),8);
         override_radio(w,OWN_RATE_ECI,T(OWN_RATE_VALUE),38,TRUE);
         override_radio(w,OWN_RATE_WPM,T(OWN_RATE_WPM),68,FALSE);
         override_value(w,OWN_RATE_VALUE,T(OWN_RATE_VALUE),38,TRUE,0,250);
         override_value(w,OWN_RATE_WPM_VALUE,T(OWN_RATE_WPM),68,FALSE,1,6000);
-        control(w,L"BUTTON",T(OWN_PITCH),WS_TABSTOP|WS_GROUP|BS_AUTOCHECKBOX,OWN_PITCH,12,102,596,23);
-        override_radio(w,OWN_PITCH_ECI,T(OWN_PITCH_ECI),132,TRUE);
-        override_radio(w,OWN_PITCH_HZ,T(OWN_PITCH_HZ),162,FALSE);
-        override_value(w,OWN_PITCH_VALUE,T(OWN_PITCH_ECI),132,TRUE,0,100);
-        override_value(w,OWN_PITCH_HZ_VALUE,T(OWN_PITCH_HZ),162,FALSE,1,24000);
-        control(w,L"BUTTON",T(OWN_VOLUME),WS_TABSTOP|WS_GROUP|BS_AUTOCHECKBOX,OWN_VOLUME,12,196,596,23);
-        number(w,OWN_VOLUME_VALUE,T(OWN_VOLUME_VALUE),226);
-        control(w,L"BUTTON",T(CLOSE),WS_TABSTOP|BS_DEFPUSHBUTTON,IDOK,498,272,110,28);
+        control(w,L"BUTTON",T(UNIVERSAL_RATE),WS_TABSTOP|WS_GROUP|BS_AUTOCHECKBOX,UNIVERSAL_RATE,12,98,596,23);
+        control(w,L"BUTTON",T(OWN_PITCH),WS_TABSTOP|WS_GROUP|BS_AUTOCHECKBOX,OWN_PITCH,12,132,596,23);
+        override_radio(w,OWN_PITCH_ECI,T(OWN_PITCH_ECI),162,TRUE);
+        override_radio(w,OWN_PITCH_HZ,T(OWN_PITCH_HZ),192,FALSE);
+        override_value(w,OWN_PITCH_VALUE,T(OWN_PITCH_ECI),162,TRUE,0,100);
+        override_value(w,OWN_PITCH_HZ_VALUE,T(OWN_PITCH_HZ),192,FALSE,1,24000);
+        control(w,L"BUTTON",T(OWN_VOLUME),WS_TABSTOP|WS_GROUP|BS_AUTOCHECKBOX,OWN_VOLUME,12,226,596,23);
+        number(w,OWN_VOLUME_VALUE,T(OWN_VOLUME_VALUE),256);
+        control(w,L"BUTTON",T(CLOSE),WS_TABSTOP|BS_DEFPUSHBUTTON,IDOK,498,302,110,28);
         d->loading=1;
         CheckDlgButton(w,OWN_RATE,d->s.speed_override?BST_CHECKED:BST_UNCHECKED);
+        CheckDlgButton(w,UNIVERSAL_RATE,d->s.universal_rate?BST_CHECKED:BST_UNCHECKED);
         CheckDlgButton(w,OWN_PITCH,d->s.pitch_override?BST_CHECKED:BST_UNCHECKED);
         CheckDlgButton(w,OWN_VOLUME,d->s.volume_override?BST_CHECKED:BST_UNCHECKED);
         CheckRadioButton(w,OWN_RATE_ECI,OWN_RATE_WPM,d->s.speed_wpm_enabled?OWN_RATE_WPM:OWN_RATE_ECI);
@@ -255,6 +259,9 @@ static INT_PTR CALLBACK override_proc(HWND w,UINT message,WPARAM wp,LPARAM lp)
         DWORD *field=id==OWN_RATE?&d->s.speed_override:id==OWN_PITCH?&d->s.pitch_override:&d->s.volume_override;
         *field=IsDlgButtonChecked(w,id)==BST_CHECKED;override_enable(w,d);persist(GetParent(w),d);return TRUE;
     }
+    if(notification==BN_CLICKED&&id==UNIVERSAL_RATE){
+        d->s.universal_rate=IsDlgButtonChecked(w,id)==BST_CHECKED;persist(GetParent(w),d);return TRUE;
+    }
     if(notification==BN_CLICKED&&(id==OWN_RATE_ECI||id==OWN_RATE_WPM||id==OWN_PITCH_ECI||id==OWN_PITCH_HZ)){
         if(id==OWN_RATE_ECI||id==OWN_RATE_WPM)d->s.speed_wpm_enabled=id==OWN_RATE_WPM;
         else d->s.pitch_hz_enabled=id==OWN_PITCH_HZ;
@@ -274,7 +281,7 @@ static INT_PTR CALLBACK override_proc(HWND w,UINT message,WPARAM wp,LPARAM lp)
 static void show_overrides(HWND parent,struct dialog *d)
 {
     struct {DLGTEMPLATE dialog;WORD menu,window_class;WCHAR title[32];} templ={
-        .dialog={.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER,.cx=335,.cy=150},
+        .dialog={.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER,.cx=335,.cy=165},
         .title=L"ReLoq C"};
     INT_PTR result=DialogBoxIndirectParamW(sapi_module,&templ.dialog,parent,override_proc,(LPARAM)d);
     populate(parent,d);

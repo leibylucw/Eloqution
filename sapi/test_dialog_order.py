@@ -41,6 +41,7 @@ def main():
     # text to locate them, since the dialog follows the Windows UI language.
     rate_id, pauses_id, mellow_id = 103, 104, 123
     clock_id = 154
+    universal_id = 176
     segmentation_id, camel_id = 156, 157
     reduced_pitch_id, ssml_id = 158, 159
     overrides_id, own_rate_id, own_rate_value_id, own_pitch_id, own_volume_id, own_volume_value_id = range(126, 132)
@@ -356,6 +357,9 @@ def main():
         close_modal(modal)
         assert not user32.IsWindowEnabled(user32.GetDlgItem(window, 114))  # Speed boost
         modal = open_modal()
+        # The application's rate is unused while ReLoq's own speed is active.
+        universal = user32.GetDlgItem(modal, universal_id)
+        assert universal and text(modal, universal_id) and not user32.IsWindowEnabled(universal)
         assert all(checked(modal, control) for control in controls)
         assert checked(modal, rate_wpm_id) and checked(modal, pitch_hz_id)
         assert [number(modal, control) for control in edits] == [87, 210, 72, 151, 42]
@@ -372,6 +376,14 @@ def main():
         set_checked(modal, own_volume_id, False)
         assert not user32.IsWindowEnabled(user32.GetDlgItem(modal, rate_wpm_value_id))
         assert not user32.IsWindowEnabled(user32.GetDlgItem(modal, own_volume_value_id))
+        assert user32.IsWindowEnabled(universal)
+        assert user32.GetNextDlgTabItem(modal, user32.GetDlgItem(modal, own_rate_id), False) == universal
+        initial = checked(modal, universal_id)
+        try:
+            set_checked(modal, universal_id, not initial)
+            assert checked(modal, universal_id) != initial
+        finally:
+            set_checked(modal, universal_id, initial)
         print('SAPI controls, keyboard order, override persistence and enable states verified')
     finally:
         if saved_segmentation is not None and window and user32.IsWindow(window):

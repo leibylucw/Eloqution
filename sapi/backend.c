@@ -68,6 +68,8 @@ struct job {
 static int job_speed(const struct job *job,LONG adjustment)
 {
     return job->settings.speed_override?(int)job->settings.speed_value:
+        job->settings.universal_rate?
+        reloq_voice_speed_from_rate(sapi_rate_percent(job->speed,adjustment),(int)job->settings.boost):
         sapi_native_speed(job->speed,adjustment,job->settings.boost);
 }
 struct bookmark {struct bookmark *next;WCHAR text[];};
