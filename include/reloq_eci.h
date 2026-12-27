@@ -327,6 +327,11 @@ ECIAPI int ECICALL eciUpdateDictA(ECIHand handle,ECIDictHand dictionary,int volu
  * Bit 2 indicates a larger utterance split at a host language boundary. */
 ECIAPI int ECICALL eciAddTextUtf8(ECIHand handle, const void *text, size_t bytes, int character_mode);
 ECIAPI int ECICALL eciUnicodeIsEmoji(uint32_t codepoint);
+/* ReLoq's universal speech rate: converts 0..100 to a RELOQ_ECI_NATIVE_SPEED
+ * value, 40..150 or, with rate boost (1), 64..250. A host maps its own rate
+ * control to 0..100, so that a rate sounds the same on every platform.
+ * Needs no handle; returns -1 for an invalid rate or boost. */
+ECIAPI int ECICALL eciSpeedFromRate(int rate, int boost);
 
 ECIAPI int ECICALL eciLoadLexicon(ECIHand handle, const char *utf8_path);
 /* Optional native main/root/abbreviation volumes. NULL disables them.

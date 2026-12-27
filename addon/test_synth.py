@@ -126,6 +126,14 @@ class Engine:
         self.closed = True
 
 
+def engine_speed(rate, boost):
+    """Stands in for eciSpeedFromRate where the Windows library cannot load.
+    The Linux package test and eci/test_public_abi.py use the real one."""
+    if boost:
+        return min(250, (8 * (40 + (116 * rate + 50) // 100) + 2) // 5)
+    return round(rate / 100 * 110 + 40)
+
+
 # The engine library the package under test carries: eci.dll or libreloq_eci.so.
 LIBRARY_NAME = "eci.dll"
 
@@ -307,12 +315,11 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
         try:
             with (mock.patch.object(ctypes, "sizeof", return_value=8),
                   mock.patch.object(ctypes, "WinDLL", create=True,
-                                    return_value=object())):
+                                    return_value=types.SimpleNamespace(eciSpeedFromRate=engine_speed))):
                 driver_module = importlib.import_module("synthDrivers.reloqC")
                 for percent in range(101):
-                    assert driver_module._native_speed(percent) == round(float(percent) / 100 * 110 + 40)
-                    previous = 40 + (116 * percent + 50) // 100
-                    assert driver_module._native_speed(percent, True) == min(250, (8 * previous + 2) // 5)
+                    assert driver_module._native_speed(percent) == engine_speed(percent, 0)
+                    assert driver_module._native_speed(percent, True) == engine_speed(percent, 1)
                 driver_module.DirectEciEngine = Engine
                 # The driver selects the library its package carries; the
                 # Linux check really loads the extracted shared object.

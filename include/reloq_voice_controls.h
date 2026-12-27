@@ -5,7 +5,9 @@
  * helpers compute target parameters; they do not modify any voice or audio.
  * -1 / negative return means an invalid caller setting. In the original
  * ECI scale, 50 is the voice's native default speed and 65 its pitch. */
-int reloq_voice_speed_from_nvda(int percent, int boost);
+/* ReLoq's universal 0..100 speech rate, shared by every platform, as a native
+ * speed: 40..150, or 64..250 with rate boost. Public as eciSpeedFromRate. */
+int reloq_voice_speed_from_rate(int percent, int boost);
 double reloq_voice_speed_time_scale(int native_speed);
 /* Internal pitch representation: the ordinary ECI scale remains 0..100.
  * Hertz values use a disjoint range while they travel through word controls;
