@@ -340,6 +340,16 @@ ECIAPI int ECICALL eciLoadLexicon(ECIHand handle, const char *utf8_path);
 /* Optional native main/root/abbreviation volumes. NULL disables them.
  * The UTF-8 directory is immutable while active; changes commit atomically. */
 ECIAPI int ECICALL eciSetDictionaryPath(ECIHand handle,const char *utf8_directory);
+/* Text replacements in the format of NVDA speech dictionaries, for instance
+ * default.dic. They change the text before word segmentation and before the
+ * native volumes above. The complete file is passed as UTF-8 and copied; a
+ * file with an invalid entry is refused. Dictionaries apply in the order they
+ * were added, for one language or, with 0, for all. Inline tags, spelled text
+ * and text protected with eciAddTextUtf8 mode bit 1 are not changed. A host
+ * whose screen reader already applied a dictionary must not add it again.
+ * Call between utterances. 1 success, 0 failure. */
+ECIAPI int ECICALL eciAddTextDictionary(ECIHand handle,int language,const void *utf8,size_t bytes);
+ECIAPI int ECICALL eciClearTextDictionaries(ECIHand handle);
 
 /* Private C-only test interface, intentionally not exported from eci.dll.
  * controls contains frame_count consecutive 62-float Klatt control frames.

@@ -35,7 +35,16 @@ and applies entries with PCRE2; Android uses its built-in regex engine. Invalid
 expressions are rejected at import. The format can be selected explicitly so
 an ambiguous four-column native Eloquence file can remain a native source.
 
+The shared engine offers the same reader to every host through
+`eciAddTextDictionary` and `eciClearTextDictionaries`. It replaces text before
+word segmentation and the native volumes, and keeps index marks with their
+words. SAPI and NVDA already apply these files themselves and do not pass them
+on. A file whose entries keep feeding each other is skipped for that request.
+
 ## Integration checks
+
+`nvda/test_eci_text_dictionary.py` checks the engine, and
+`common/compare_nvda_dictionary.py` compares the reader with NVDA's own code.
 
 Host-side tests cover entry types, regex captures, case, malformed inputs,
 BOM and comments, language and voice scope, source order, and independent

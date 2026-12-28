@@ -163,6 +163,7 @@ def make_entries(dll_path: Path, platform: str = "windows") -> dict[str, bytes]:
     entries["doc/licenses/OpenEVV-LICENSE.txt"] = (ROOT / "vendor/openevv61/LICENSE").read_bytes()
     entries["doc/licenses/FestCat-LICENSE.txt"] = (ROOT / "vendor/openevv61/FestCat-LICENSE.txt").read_bytes()
     entries["doc/licenses/OpenEVV-NOTICE.txt"] = (ROOT / "vendor/openevv61/NOTICE").read_bytes()
+    entries["doc/licenses/PCRE2-LICENSE.txt"] = (ROOT / "vendor/pcre2/LICENSE").read_bytes()
     validate_snapshot(ROOT / "data/community")
     for name in (*DICTIONARY_FILES, "manifest.json"):
         entries[prefix + "communityDictionaries/" + name] = (ROOT / "data/community" / name).read_bytes()

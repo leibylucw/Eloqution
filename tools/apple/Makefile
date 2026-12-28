@@ -45,6 +45,13 @@ OBJECTS := $(patsubst $(ROOT)/src/%.c,$(BUILD)/core/%.o,$(SOURCE))
 # provider link even when that helper is unused. Match the Windows build's
 # small table rather than bundling the legacy Klatt renderer tables.
 OBJECTS += $(BUILD)/core/reloq_eci_fixed_math.o
+# NVDA speech dictionaries: the reader shared with SAPI5, and PCRE2.
+TEXT_DICTIONARY := common/nvda_dictionary common/nvda_speech $(patsubst $(ROOT)/vendor/%.c,%,$(filter-out \
+    %/pcre2_ucptables.c %/pcre2_convert.c %/pcre2_dfa_match.c %/pcre2_serialize.c,$(wildcard $(ROOT)/vendor/pcre2/*.c)))
+TEXT_DICTIONARY_FLAGS := -std=gnu11 -Os $(filter -flto%,$(OPT)) -ffunction-sections -fdata-sections -fvisibility=hidden \
+    -DHAVE_CONFIG_H -DSUPPORT_PCRE2_8 -DSUPPORT_UNICODE -DPCRE2_STATIC -DPCRE2_CODE_UNIT_WIDTH=8 \
+    -MMD -MP -I$(ROOT)/common -I$(ROOT)/vendor/pcre2
+OBJECTS += $(TEXT_DICTIONARY:%=$(BUILD)/core/%.o)
 PUBLIC_HEADERS := eci.h reloq_eci.h
 CFLAGS := $(OPT) -std=c11 -Wall -Wextra -pedantic -pthread -ffunction-sections \
     -fdata-sections -ffp-contract=off -fvisibility=hidden -DECI_STATIC -MMD -MP -I$(ROOT)/include
@@ -71,6 +78,12 @@ $(RULES): rules
 $(BUILD)/core/%.o: $(ROOT)/src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
+$(BUILD)/core/common/%.o: $(ROOT)/common/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(TEXT_DICTIONARY_FLAGS) -c $< -o $@
+$(BUILD)/core/pcre2/%.o: $(ROOT)/vendor/pcre2/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(TEXT_DICTIONARY_FLAGS) -c $< -o $@
 $(BUILD)/core/reloq_eci_fixed_math.o: $(ROOT)/eci/reloq_eci_fixed_math.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@

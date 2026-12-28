@@ -58,6 +58,12 @@ int main(void)
     assert(reloq_nvda_speech_add(d,(const unsigned char *)slow,sizeof slow-1));
     char text[4002];memset(text,'a',4000);text[4000]='b';text[4001]=0;
     check(d,text,text,0);reloq_nvda_speech_free(d);
+    /* Entries which double the text are refused before they stall speech. */
+    d=reloq_nvda_speech_new();assert(d);
+    for(int i=0;i<64;++i)assert(reloq_nvda_speech_add(d,(const unsigned char *)"a\taa\t0\t0\n",9));
+    char *out=NULL;size_t *map=NULL,length=0;int matched=0;
+    assert(!reloq_nvda_speech_apply(d,"a",1,&out,&length,&map,&matched));
+    check(d,"b","b",0);reloq_nvda_speech_free(d);
     puts("NVDA speech replacement: entry types, captures, validation and source offsets passed");
     return 0;
 }

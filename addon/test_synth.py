@@ -183,6 +183,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
             assert "synthDrivers/eloqution/_reloq_unicode.py" not in names
             assert "doc/licenses/Unicode-LICENSE.txt" in names
             assert "doc/licenses/FestCat-LICENSE.txt" in names
+            assert "doc/licenses/PCRE2-LICENSE.txt" in names
             licenses={"doc/licenses/OpenEVV-LICENSE.txt", "doc/licenses/OpenEVV-NOTICE.txt",
                       "doc/licenses/OpenEVV-wordseg-LICENSE.txt", "doc/licenses/OpenEVV-wordseg-NOTICE.txt"}
             assert licenses<=set(names)

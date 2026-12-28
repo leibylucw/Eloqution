@@ -14,6 +14,8 @@ on:
       - 'tests/test_apple_catalog.py'
       - 'tools/apple/**'
       - 'src/**'
+      - 'common/**'
+      - 'vendor/pcre2/**'
       - 'include/**'
       - 'vendor/openevv61/**'
       - '.github/workflows/apple-app.yml'
@@ -100,7 +102,7 @@ jobs:
           path: |
             build/apple/ReLoq.xcframework
             build/apple/*/libreloq.a
-          key: apple-v1-${{ runner.arch }}-${{ steps.sdk.outputs.xcode }}-${{ hashFiles('apple/build-core.sh','tools/apple/Makefile','src/**','include/**','eci/reloq_eci_fixed_math.c','vendor/openevv61/**') }}
+          key: apple-v1-${{ runner.arch }}-${{ steps.sdk.outputs.xcode }}-${{ hashFiles('apple/build-core.sh','tools/apple/Makefile','src/**','include/**','eci/reloq_eci_fixed_math.c','vendor/openevv61/**','vendor/pcre2/**','common/**') }}
       - name: Build the C core XCFramework
         run: |
           if [[ "${{ steps.core.outputs.cache-hit }}" == true ]]; then

@@ -119,6 +119,7 @@ def main():
               "OpenEVV-LICENSE.txt":ROOT/"vendor/openevv61/LICENSE",
               "FestCat-LICENSE.txt":ROOT/"vendor/openevv61/FestCat-LICENSE.txt",
               "OpenEVV-NOTICE.txt":ROOT/"vendor/openevv61/NOTICE",
+              "PCRE2-LICENSE.txt":ROOT/"vendor/pcre2/LICENSE",
               "OpenEVV-wordseg-LICENSE.txt":ROOT/"nvda/wordseg-data/LICENSE",
               "OpenEVV-wordseg-NOTICE.txt":ROOT/"nvda/wordseg-data/NOTICE",
               "Unicode-LICENSE.txt":ROOT/"reference-apple/behavior-0.2.82/unicode-input/LICENSE.txt",

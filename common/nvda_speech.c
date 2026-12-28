@@ -8,6 +8,8 @@
 #include <string.h>
 
 #define OUTPUT_LIMIT (16u*1024u*1024u)
+/* Entries which keep feeding each other must not stall speech. */
+#define GROWTH_LIMIT(length) ((length)>OUTPUT_LIMIT/16?(size_t)OUTPUT_LIMIT:(length)*16+16384)
 struct entry {pcre2_code *pattern;char *replacement;uint32_t options;};
 struct reloq_nvda_speech {struct entry *entries;size_t count,capacity;};
 struct buffer {char *data;size_t size,capacity;};
@@ -161,9 +163,11 @@ static int replace_one(const struct entry *e,const char *text,size_t length,
     pcre2_match_context *context=pcre2_match_context_create(NULL);
     if(!data||!context){pcre2_match_data_free(data);pcre2_match_context_free(context);return 0;}
     pcre2_set_match_limit(context,1000000);
-    size_t pos=0,last=0;uint32_t flags=0;int ok=1;
+    /* The first match validates the whole text; it does not change after. */
+    size_t pos=0,last=0;uint32_t flags=0,checked=0;int ok=1;
     while(pos<=length){
-        int rc=pcre2_match(e->pattern,(PCRE2_SPTR)text,length,pos,flags,data,context);
+        int rc=pcre2_match(e->pattern,(PCRE2_SPTR)text,length,pos,flags|checked,data,context);
+        if(rc>=0||rc==PCRE2_ERROR_NOMATCH)checked=PCRE2_NO_UTF_CHECK;
         if(rc==PCRE2_ERROR_NOMATCH&&flags){flags=0;if(pos==length)break;
             ++pos;while(pos<length&&((unsigned char)text[pos]&0xc0)==0x80)++pos;continue;}
         if(rc==PCRE2_ERROR_NOMATCH)break;if(rc<0){ok=-1;break;}
@@ -172,7 +176,7 @@ static int replace_one(const struct entry *e,const char *text,size_t length,
         size_t old=out->size;
         if(!append(out,text+last,start-last)){ok=0;break;}
         for(size_t i=last;i<=start;++i)map[i]=old+(i-last);
-        PCRE2_SIZE need=0;uint32_t suboptions=e->options|PCRE2_SUBSTITUTE_MATCHED|
+        PCRE2_SIZE need=0;uint32_t suboptions=e->options|checked|PCRE2_SUBSTITUTE_MATCHED|
             PCRE2_SUBSTITUTE_REPLACEMENT_ONLY|PCRE2_SUBSTITUTE_OVERFLOW_LENGTH;
         rc=pcre2_substitute(e->pattern,(PCRE2_SPTR)text,length,start,suboptions,data,context,
             (PCRE2_SPTR)e->replacement,PCRE2_ZERO_TERMINATED,NULL,&need);
@@ -210,6 +214,7 @@ int reloq_nvda_speech_apply(const struct reloq_nvda_speech *d,const char *text,s
             free(next_map);free(next.data);free(current);free(map);return 0;}
         for(size_t i=0;i<=length;++i)map[i]=next_map[map[i]];
         free(next_map);free(current);current=next.data;current_length=next.size;*matched|=found;
+        if(found&&current_length>GROWTH_LIMIT(length)){free(current);free(map);return 0;}
     }
     if(length){map[0]=0;map[length]=current_length;}
     *result=current;*result_length=current_length;*offsets=map;return 1;

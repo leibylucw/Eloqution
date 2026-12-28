@@ -94,6 +94,32 @@ $(WINDOWS_BUILD)/reloq_eci_fixed_math.o: reloq_eci_fixed_math.c
 	@mkdir -p $(dir $@)
 	$(WINDOWS_CC) $(CPPFLAGS) $(WINDOWS_CFLAGS) $(SECTIONS) -c $< -o $@
 ANDROID_OBJECTS := $(patsubst ../src/%.c,$(ANDROID_BUILD)/%.o,$(SOURCE))
+
+# NVDA speech dictionaries: the reader shared with SAPI5, and PCRE2.
+TEXT_DICTIONARY := common/nvda_dictionary common/nvda_speech $(patsubst ../vendor/%.c,%,$(filter-out %/pcre2_ucptables.c %/pcre2_convert.c %/pcre2_dfa_match.c %/pcre2_serialize.c,$(wildcard ../vendor/pcre2/*.c)))
+TEXT_DICTIONARY_FLAGS := -std=gnu11 -Os $(SECTIONS) -fvisibility=hidden -DHAVE_CONFIG_H -DSUPPORT_PCRE2_8 -DSUPPORT_UNICODE -DPCRE2_STATIC -DPCRE2_CODE_UNIT_WIDTH=8 -I../common -I../vendor/pcre2
+OBJECTS += $(TEXT_DICTIONARY:%=build/posix/%.o)
+WINDOWS_OBJECTS += $(TEXT_DICTIONARY:%=$(WINDOWS_BUILD)/%.o)
+ANDROID_OBJECTS += $(TEXT_DICTIONARY:%=$(ANDROID_BUILD)/%.o)
+TEXT_DICTIONARY_HEADERS := $(wildcard ../common/*.h ../vendor/pcre2/*.h)
+build/posix/common/%.o: ../common/%.c $(TEXT_DICTIONARY_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CC) $(HOST_CHAR) $(TEXT_DICTIONARY_FLAGS) -fPIC -c $< -o $@
+build/posix/pcre2/%.o: ../vendor/pcre2/%.c $(TEXT_DICTIONARY_HEADERS)
+	@mkdir -p $(dir $@)
+	$(CC) $(HOST_CHAR) $(TEXT_DICTIONARY_FLAGS) -fPIC -c $< -o $@
+$(WINDOWS_BUILD)/common/%.o: ../common/%.c $(TEXT_DICTIONARY_HEADERS) | check-windows-toolchain
+	@mkdir -p $(dir $@)
+	$(WINDOWS_CC) $(filter -msse2 -mfpmath=sse,$(WINDOWS_CFLAGS)) $(TEXT_DICTIONARY_FLAGS) -c $< -o $@
+$(WINDOWS_BUILD)/pcre2/%.o: ../vendor/pcre2/%.c $(TEXT_DICTIONARY_HEADERS) | check-windows-toolchain
+	@mkdir -p $(dir $@)
+	$(WINDOWS_CC) $(filter -msse2 -mfpmath=sse,$(WINDOWS_CFLAGS)) $(TEXT_DICTIONARY_FLAGS) -c $< -o $@
+$(ANDROID_BUILD)/common/%.o: ../common/%.c $(TEXT_DICTIONARY_HEADERS)
+	@mkdir -p $(dir $@)
+	$(ANDROID_CC) -fsigned-char $(TEXT_DICTIONARY_FLAGS) -fPIC -c $< -o $@
+$(ANDROID_BUILD)/pcre2/%.o: ../vendor/pcre2/%.c $(TEXT_DICTIONARY_HEADERS)
+	@mkdir -p $(dir $@)
+	$(ANDROID_CC) -fsigned-char $(TEXT_DICTIONARY_FLAGS) -fPIC -c $< -o $@
 $(ANDROID_BUILD)/%.o: ../src/%.c $(HEADERS)
 	@mkdir -p $(dir $@)
 	$(ANDROID_CC) $(CPPFLAGS) $(ANDROID_CFLAGS) $(SECTIONS) -ffp-contract=off -fPIC -fvisibility=hidden -I../include -c $< -o $@

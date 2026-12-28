@@ -24,6 +24,7 @@
 #include "reloq_equalizer.h"
 #include "reloq_volume_gain.h"
 #include "reloq_wordseg.h"
+#include "../common/nvda_speech.h"
 
 #include <limits.h>
 #include <math.h>
@@ -153,6 +154,7 @@ struct reloq_eci_dictionary {
     int language,walk_active[3];
 };
 
+struct eci_text_dictionary;
 struct reloq_eci_engine {
     struct reloq_session *session;
     struct reloq_session *text_session;
@@ -208,6 +210,7 @@ struct reloq_eci_engine {
     struct queued_item *queue;
     size_t queued, capacity;
     char *dictionary_key_result,*dictionary_value_result;
+    struct eci_text_dictionary *text_dictionaries;
 };
 
 static struct queued_voice capture_voice(const struct reloq_eci_engine *e)
@@ -700,6 +703,7 @@ static struct reloq_repeat_options reading_options(const struct reloq_eci_engine
     return opts;
 }
 #include "reloq_eci_languages.inc"
+#include "reloq_eci_text_dictionary.inc"
 
 static void reading_defaults(struct reloq_eci_engine *e)
 {
@@ -815,7 +819,7 @@ ECIHand ECICALL eciDelete(ECIHand handle)
     reloq_session_destroy(e->text_session);
     reloq61_worker_free(e->rule_worker);
     free(e->dictionary_path);
-    clear_eci_dictionaries(e);
+    clear_eci_dictionaries(e);clear_text_dictionaries(e);
     free(e->dictionary_key_result);free(e->dictionary_value_result);
     free(e);
     return NULL;
@@ -1003,6 +1007,7 @@ int ECICALL eciSynthesize(ECIHand handle)
     size_t original_text_bytes = 0, source_bytes = 0;
     int unicode_input=0;
     unsigned char *modes=NULL,*guards=NULL;size_t *source_map=NULL;int have_guards=0,source_in_context=0;
+    size_t *replacement_map=NULL,replacement_source=0;
     size_t mark_count = 0, next_mark = 0, pitch_count = 0;
     unsigned char *phrase = NULL;
     struct index_mark *marks = NULL;
@@ -1145,6 +1150,21 @@ int ECICALL eciSynthesize(ECIHand handle)
             at+=tag.length?tag.length:1;
         }
     }
+    if(text_bytes&&e->voice_mode==RELOQ_ECI_VOICE_GENERIC) {
+        struct text_replacement r;
+        if(replace_text(e,phrase,text_bytes,modes,guards,source_in_context,&r)) {
+            result=RELOQ_ECI_MEMORY;goto done;
+        }
+        if(r.changed) {
+            for(size_t i=0;i<mark_count;++i)marks[i].offset=r.map[marks[i].offset];
+            for(size_t i=0;i<pitch_count;++i)pitches[i].offset=r.map[pitches[i].offset];
+            for(size_t i=0;i<control_count;++i)controls[i].offset=r.map[controls[i].offset];
+            free(phrase);free(modes);phrase=r.text;modes=r.modes;
+            if(guards){free(guards);guards=r.guards;}else free(r.guards);
+            replacement_map=r.map;replacement_source=text_bytes;
+            text_bytes=r.length;unicode_input=1;
+        }
+    }
     if(!e->read_emoji||e->repeat_counts||e->number_reading)unicode_input=1;
     if(text_bytes && !control_count && e->process_tags && e->voice_mode==RELOQ_ECI_VOICE_GENERIC &&
        inline_language_commands(phrase,text_bytes,modes)) {
@@ -1156,7 +1176,7 @@ int ECICALL eciSynthesize(ECIHand handle)
         size_t at=0;uint32_t cp=0;
         /* One scalar is a character request unless the caller supplied a
          * protected dictionary replacement or wider utterance context. */
-        if(!source_in_context && (!guards || !guards[0]) &&
+        if(!source_in_context && !replacement_map && (!guards || !guards[0]) &&
            reloq_utf8_next(phrase,text_bytes,&at,&cp)==1 && at==text_bytes)
             memset(modes,1,text_bytes);
     }
@@ -1392,7 +1412,8 @@ done:
         while(i<source_bytes&&source_map[i+1]<=(size_t)e->failure_utf8_offset)++i;
         e->failure_utf8_offset=diagnostic_offset(i,source_bytes);
     }
-    free(source_map);free(modes);free(guards);
+    e->failure_utf8_offset=original_offset(replacement_map,replacement_source,e->failure_utf8_offset);
+    free(replacement_map);free(source_map);free(modes);free(guards);
     if (result == RELOQ_ECI_OK && epoch_get(&e->stop_epoch) != before)
         result = RELOQ_ECI_CANCELLED;
     if(result==RELOQ_ECI_OK&&last_glide_tag>=0)e->pitch_glide_ms=last_glide_tag;

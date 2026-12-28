@@ -32,6 +32,7 @@ LICENSES = {
     "OpenEVV-LICENSE.txt": "vendor/openevv61/LICENSE",
     "FestCat-LICENSE.txt": "vendor/openevv61/FestCat-LICENSE.txt",
     "OpenEVV-NOTICE.txt": "vendor/openevv61/NOTICE",
+    "PCRE2-LICENSE.txt": "vendor/pcre2/LICENSE",
     "SpeechDispatcher-module-LICENSE.txt": "vendor/speechd-module/LICENSE",
     "Dictionaries-CC0.txt": "data/community/LICENSE.md",
     "Unicode-LICENSE.txt": "reference-apple/behavior-0.2.82/unicode-input/LICENSE.txt",

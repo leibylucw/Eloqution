@@ -76,6 +76,13 @@ int ECICALL eciGeneratePhonemes(ECIHand handle,int room,void *buffer)
             at+=q->length;}
     }
     text[length]=0;
+    struct text_replacement r;
+    if(replace_text(e,text,length,modes,guards,source_in_context,&r)){status=RELOQ_ECI_MEMORY;goto done;}
+    if(r.changed) {
+        for(size_t i=0;i<count;++i)marks[i].offset=r.map[marks[i].offset];
+        free(text);free(modes);free(r.map);text=r.text;modes=r.modes;length=r.length;
+        if(guards){free(guards);guards=r.guards;}else free(r.guards);
+    }
     unsigned char *admitted=NULL;size_t admitted_length=0;
     int admission=reloq_unicode_admit_repeats(text,length,modes,e->language,
         e->process_tags,aragonese_dictionary_letters(e->rule_worker,e->language),

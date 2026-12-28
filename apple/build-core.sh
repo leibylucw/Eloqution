@@ -15,7 +15,7 @@ STAMP="$OUT/.xcframework-stamp"
 
 if [ -d "$FRAMEWORK" ] && [ -f "$STAMP" ] && [ "${RELOQ_FORCE_CORE:-0}" = 0 ]; then
     newer=$(find "$ROOT/src" "$ROOT/include" "$ROOT/eci/reloq_eci_fixed_math.c" \
-        "$ROOT/vendor/openevv61" "$ROOT/tools/apple/Makefile" \
+        "$ROOT/vendor/openevv61" "$ROOT/vendor/pcre2" "$ROOT/common" "$ROOT/tools/apple/Makefile" \
         -newer "$STAMP" -type f -print -quit)
     if [ -z "$newer" ]; then
         echo "ReLoq core is up to date."
