@@ -1,10 +1,10 @@
-"""Append an uncompressed, fixed-size settings slot to a fresh unsigned ReLoq IPA."""
+"""Append an uncompressed, fixed-size settings slot to a fresh unsigned Eloqution IPA."""
 import json
 from pathlib import Path
 import sys
 import zipfile
 
-extension = "Payload/ReLoq C.app/PlugIns/ReLoqVoices.appex/"
+extension = "Payload/Eloqution.app/PlugIns/EloqutionVoices.appex/"
 slot = extension + "ReLoqVoiceSettings.json"
 size = 65536
 

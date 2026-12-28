@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>ReLoq C Voices</string>
+	<string>Eloqution Voices</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -30,15 +30,15 @@
 			<array>
 				<dict>
 					<key>description</key>
-					<string>ReLoq C speech synthesizer</string>
+					<string>Eloqution speech synthesizer</string>
 					<key>manufacturer</key>
-					<string>Rloq</string>
+					<string>Elqn</string>
 					<key>name</key>
-					<string>ReLoq C: Speech Synthesizer</string>
+					<string>Eloqution: Speech Synthesizer</string>
 					<key>sandboxSafe</key>
 					<true/>
 					<key>subtype</key>
-					<string>rlqc</string>
+					<string>elqn</string>
 					<key>tags</key>
 					<array>
 						<string>Speech Synthesizer</string>
@@ -46,7 +46,7 @@
 					<key>type</key>
 					<string>ausp</string>
 					<key>version</key>
-					<integer>132097</integer>
+					<integer>65536</integer>
 				</dict>
 			</array>
 		</dict>

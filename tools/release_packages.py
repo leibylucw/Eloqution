@@ -26,7 +26,7 @@ def names(version):
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise ValueError('invalid release version')
     return (f'reloq-c-sapi5-{version}-setup.exe',
-            f'reloq-c-synth-x64-{version}.nvda-addon')
+            f'eloqution-synth-x64-{version}.nvda-addon')
 
 
 def release_version(version):
@@ -57,7 +57,7 @@ def linux_arches(version):
 def linux_names(version):
     return tuple(name for arch in linux_arches(version)
                  for name in (f'reloq-c-linux-{arch}-{version}.tar.gz',
-                              f'reloq-c-synth-linux-{arch}-{version}.nvda-addon'))
+                              f'eloqution-synth-linux-{arch}-{version}.nvda-addon'))
 
 
 def apple_names(version):
@@ -168,8 +168,8 @@ def collect(source, destination):
             raise ValueError(f'expected one {arch} SAPI payload')
         payloads.append(matches[0])
     dictionary = verify_packaged_dictionaries(
-        [(addon, 'synthDrivers/reloqC/communityDictionaries/'),
-         *((p, 'synthDrivers/reloqC/communityDictionaries/') for p in linda),
+        [(addon, 'synthDrivers/eloqution/communityDictionaries/'),
+         *((p, 'synthDrivers/eloqution/communityDictionaries/') for p in linda),
          *((p, 'assets/community/') for p in androids),
          *(item for p in files if p.name in apple_names(version) for item in verify_apple(p, version)),
          *((p, 'dictionaries/') for p in payloads)], Path('data/community'))

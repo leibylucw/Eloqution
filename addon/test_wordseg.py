@@ -95,9 +95,9 @@ def main():
     for source, expected in samples.items():
         assert split_camel(source) == expected, (source, split_camel(source))
         assert split_camel(source, {source.casefold()}) == source
-    for word in ('CDs', 'SMSs', 'PACs', 'MP3', 'R2D2', 'CDs3'):
+    for word in ('CDs', 'SMSs', 'PACs', 'MP3', 'R2D2', 'CDs3', 'A4', 'a4', 'B12', 'É2'):
         assert builtin_acronym(word), word
-    for word in ('CD', 'BlindRadio', 'iPhone', 'Version2', 'Wort'):
+    for word in ('CD', 'BlindRadio', 'iPhone', 'Version2', 'Wort', 'A', '4', '42', 'A4b'):
         assert not builtin_acronym(word), word
     print('Word segmentation: case independence, multilingual camel case, and dictionary precedence passed')
 

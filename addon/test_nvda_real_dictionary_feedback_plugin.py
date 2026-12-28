@@ -37,8 +37,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         try:
             import gui
             import ui
-            from globalPlugins import reloqCDictionaries as dictionaries
-            from synthDrivers.reloqC import SynthDriver
+            from globalPlugins import eloqutionDictionaries as dictionaries
+            from synthDrivers.eloqution import SynthDriver
             synth=types.SimpleNamespace(_submit_lock=threading.Lock(),_terminating=False,
                 _dictionary_updater=types.SimpleNamespace(current=lambda revision:revision==5))
             details = {'dictionary_update': {'compared': True, 'added': 3, 'total': 12,

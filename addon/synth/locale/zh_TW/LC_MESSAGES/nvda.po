@@ -1,7 +1,7 @@
-# Translations reuse ReLoq C platform UI wording and standard locale names.
+# Translations reuse Eloqution platform UI wording and standard locale names.
 # Current messages are translated; native-speaker review is still needed.
 msgid ""
-msgstr "Project-Id-Version: ReLoq C 1.4.1\nLanguage: zh_TW\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: Eloqution 1.4.1\nLanguage: zh_TW\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
 msgid "&Add file…"
 msgstr "新增(&A)…"
@@ -195,18 +195,18 @@ msgstr "編輯 NVDA 字典…"
 msgid "Eloquence"
 msgstr "Eloquence"
 
-msgid "ReLoq C"
-msgstr "ReLoq C"
+msgid "Eloqution"
+msgstr "Eloqution"
 
 #, python-format
-msgid "ReLoq C version %s is available. Download and install it?"
-msgstr "ReLoq C 版本 %s 已推出。是否下載並安裝？"
+msgid "Eloqution version %s is available. Download and install it?"
+msgstr "Eloqution 版本 %s 已推出。是否下載並安裝？"
 
-msgid "ReLoq C: Persian and Pinglish test"
-msgstr "ReLoq C：波斯語與 Pinglish 測試"
+msgid "Eloqution: Persian and Pinglish test"
+msgstr "Eloqution：波斯語與 Pinglish 測試"
 
-msgid "ReLoq C: fifteen language variants"
-msgstr "ReLoq C：十五種語言變體"
+msgid "Eloqution: fifteen language variants"
+msgstr "Eloqution：十五種語言變體"
 
 msgid "Eloquence files are saved with OK or Apply. NVDA imports and edits take effect immediately."
 msgstr "Eloquence 檔案透過「確定」或「套用」儲存。匯入與編輯 NVDA 字典會立即生效。"
@@ -412,8 +412,8 @@ msgstr "移除此匯入的副本？原始字典將予保留。"
 msgid "Rou&ghness"
 msgstr "粗糙度(&G)"
 
-msgid "Select ReLoq C as the synthesizer first."
-msgstr "請先選擇 ReLoq C 作為語音合成器。"
+msgid "Select Eloqution as the synthesizer first."
+msgstr "請先選擇 Eloqution 作為語音合成器。"
 
 msgid "Shorten pa&uses"
 msgstr "縮短停頓(&U):"
@@ -588,3 +588,30 @@ msgstr "將停頓時間還原為預設值"
 
 msgid "Pause durations reset. Choose Apply or OK to save."
 msgstr "已重設停頓時間。請選擇「套用」或「確定」儲存。"
+
+msgid "Volume gain"
+msgstr "音量增益"
+
+msgid "Voice model"
+msgstr "語音模型"
+
+msgid "Off"
+msgstr "關閉"
+
+msgid "Male"
+msgstr "男聲"
+
+msgid "Female"
+msgstr "女聲"
+
+msgid "Use a fixed E&CI speed"
+msgstr "使用固定的 ECI 語速(&C)"
+
+msgid "ECI speed (0–250):"
+msgstr "ECI 語速 (0–250)："
+
+msgid "Fixed ECI speed off; using the normal rate scale."
+msgstr "已關閉固定 ECI 語速；使用一般語速刻度。"
+
+msgid "%s (build %s)"
+msgstr "%s（組建 %s）"

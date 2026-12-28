@@ -123,7 +123,7 @@ def migrate_nvda_sources(sources, imported):
 
 class ImportedDictionaries:
     def __init__(self, profile):
-        self.directory = Path(profile) / "reloqNVDAImported"
+        self.directory = Path(profile) / "eloqutionNVDAImported"
         self._lock = threading.RLock()
         self._records = ()
         self.errors = ()

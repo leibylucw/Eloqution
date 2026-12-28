@@ -1,6 +1,5 @@
 // Rate and pitch mapping shared with the Android app
-// (android/java/org/reloq/tts/VoiceSettings.java) and its volume limiter
-// (VolumeGain.java).
+// (android/java/org/reloq/tts/VoiceSettings.java).
 //
 // ReLoq C
 // Copyright (C) 2026 Karl Eick and ReLoq C contributors
@@ -47,7 +46,7 @@ enum ReLoqVoiceMath {
     }
 
     /// VoiceOver's rate percentage for the SSML rate it sends (1 is 100%).
-    /// This is also ReLoq's universal 0...100 rate.
+    /// This is also Eloqution's universal 0...100 rate.
     /// Observed, not documented by Apple: the slider's lower half is sent as
     /// 0...100% and its upper half as 100...400%.
     static func voiceOverPercent(_ ratio: Double) -> Int {
@@ -98,80 +97,5 @@ enum ReLoqVoiceMath {
         if desired <= pitchHertz(native: 0) { return 0 }
         let value = log((desired - 35.11023877) / 4.889761232) / log(2) / 0.06306456
         return min(max(Int(value.rounded()), 0), 100)
-    }
-}
-
-/// Streaming sample-peak limiter: 2 ms lookahead and 120 ms release.
-struct ReLoqVolumeGain {
-    private let gain: Double
-    private let release: Double
-    private let lookahead: Int
-    private let ceiling: Int
-    private let capacity: Int
-    private var pending: [Int16]
-    private var peakIndices: [Int]
-    private var peakValues: [Int]
-    private var pendingHead = 0, pendingCount = 0, peakHead = 0, peakCount = 0
-    private var index = 0, firstIndex = 0
-    private var level = 1.0
-
-    init(decibels: Int, sampleRate: Int) {
-        gain = pow(10, Double(decibels) / 20)
-        lookahead = max(1, sampleRate * 2 / 1000)
-        release = exp(-1 / (0.120 * Double(sampleRate)))
-        ceiling = Int(Double(Int16.max) * pow(10, -1.0 / 20))
-        capacity = lookahead + 2
-        pending = [Int16](repeating: 0, count: capacity)
-        peakIndices = [Int](repeating: 0, count: capacity)
-        peakValues = [Int](repeating: 0, count: capacity)
-    }
-
-    private mutating func emit(into out: inout [Int16]) {
-        let sample = pending[pendingHead]
-        pendingHead = (pendingHead + 1) % capacity
-        pendingCount -= 1
-        let current = firstIndex
-        firstIndex += 1
-        let peak = Double(peakValues[peakHead]) * gain
-        let target = peak > Double(ceiling) ? Double(ceiling) / peak : 1
-        if target < level {
-            level = max(target, level - (1 - target) / Double(lookahead))
-        } else {
-            level = min(target, 1 - (1 - level) * release)
-        }
-        let magnitude = Double(abs(Int(sample))) * gain
-        if magnitude * level > Double(ceiling) { level = Double(ceiling) / magnitude }
-        let value = Int((Double(sample) * gain * level).rounded())
-        out.append(Int16(min(max(value, -ceiling), ceiling)))
-        if peakIndices[peakHead] == current {
-            peakHead = (peakHead + 1) % capacity
-            peakCount -= 1
-        }
-    }
-
-    mutating func process(_ block: UnsafeBufferPointer<Int16>) -> [Int16] {
-        var out: [Int16] = []
-        out.reserveCapacity(block.count)
-        for sample in block {
-            let magnitude = abs(Int(sample))
-            while peakCount > 0, peakValues[(peakHead + peakCount - 1) % capacity] <= magnitude {
-                peakCount -= 1
-            }
-            let tail = (peakHead + peakCount) % capacity
-            peakIndices[tail] = index
-            index += 1
-            peakValues[tail] = magnitude
-            peakCount += 1
-            pending[(pendingHead + pendingCount) % capacity] = sample
-            pendingCount += 1
-            if pendingCount > lookahead { emit(into: &out) }
-        }
-        return out
-    }
-
-    mutating func finish() -> [Int16] {
-        var out: [Int16] = []
-        while pendingCount > 0 { emit(into: &out) }
-        return out
     }
 }

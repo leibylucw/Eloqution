@@ -17,7 +17,7 @@ def main():
     args=parser.parse_args()
     work=args.work.resolve()
     if work.exists(): shutil.rmtree(work)
-    profile=work/'config'; target=profile/'addons'/'reloqC'
+    profile=work/'config'; target=profile/'addons'/'eloqution'
     target.mkdir(parents=True)
     with zipfile.ZipFile(args.addon) as bundle:
         assert bundle.testzip() is None

@@ -1,4 +1,4 @@
-// Plays test text with the linked ReLoq C engine, independent of whether
+// Plays test text with the linked Eloqution engine, independent of whether
 // the system has registered the extension's voices yet.
 //
 // ReLoq C
@@ -13,7 +13,7 @@ final class TestSpeaker: ObservableObject {
     @Published private(set) var speaking = false
     @Published private(set) var failed = false
 
-    private let queue = DispatchQueue(label: "org.reloq.tts.test", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "io.github.leibylucw.eloqution.test", qos: .userInitiated)
     private let audio = AVAudioEngine()
     private let player = AVAudioPlayerNode()
     private var engine: ReLoqEngine?

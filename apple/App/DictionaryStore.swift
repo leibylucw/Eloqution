@@ -58,7 +58,7 @@ struct DictionaryRelease: Codable {
     static func download(_ address: String, _ maximum: Int) async throws -> Data {
         guard let url = URL(string: address) else { throw DictionaryFailure.remote }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
-        request.setValue("ReLoq-C-dictionaries", forHTTPHeaderField: "User-Agent")
+        request.setValue("Eloqution-dictionaries", forHTTPHeaderField: "User-Agent")
         let (stream, response) = try await URLSession.shared.bytes(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               response.url?.scheme == "https", response.url?.host == url.host,

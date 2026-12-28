@@ -49,7 +49,7 @@ def main():
     args = parser.parse_args()
     old, _ = manifest(args.previous)
     new, summaries = manifest(args.candidate)
-    assert old['name'] == new['name'] == 'reloqC'
+    assert old['name'] == new['name'] == 'eloqution'
     old_version, new_version = version(old['version']), version(new['version'])
     if args.allow_rebuild and new_version == old_version:
         assert build_epoch(args.candidate) > build_epoch(args.previous)

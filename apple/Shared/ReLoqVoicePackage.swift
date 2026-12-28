@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// A fixed settings slot in an unsigned ReLoq distribution. Only replace
+/// A fixed settings slot in an unsigned Eloqution distribution. Only replace
 /// its blank contents and the two ZIP checksums, never extract an archive
 /// or modify an installed bundle. Signing always follows personalization.
 enum ReLoqVoicePackage {
     static let resource = "ReLoqVoiceSettings.json"
-    private static let path = Data(("Payload/ReLoq C.app/PlugIns/ReLoqVoices.appex/" + resource).utf8)
+    private static let path = Data(("Payload/Eloqution.app/PlugIns/EloqutionVoices.appex/" + resource).utf8)
     private static let capacity = 65536
     enum Failure: Error { case invalidTemplate, tooLarge }
 

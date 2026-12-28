@@ -197,8 +197,9 @@ check(abs(ReLoqVoiceMath.timeScale(55) / ReLoqVoiceMath.timeScale(double) - 2) <
 // Universal speech rate: the engine owns the scale, and SSML rates carry
 // VoiceOver's float noise.
 var universal = ReLoqSettings()
-check(!universal.universalRate, "universal rate defaults off")
-check(ReLoqVoiceMath.requestedSpeed(1, settings: universal) == 55, "default rate scale is unchanged")
+check(universal.universalRate, "universal rate defaults on")
+universal.universalRate = false
+check(ReLoqVoiceMath.requestedSpeed(1, settings: universal) == 55, "the earlier rate scale stays available")
 universal.universalRate = true
 let universalSpeeds: [(ssml: String, percent: Int, normal: Int, boosted: Int)] = [
     ("0%", 0, 40, 64), ("20%", 10, 51, 83), ("50%", 25, 68, 110), ("89.937485%", 45, 90, 147),
@@ -270,9 +271,23 @@ reedOptions.breathiness = 65
 voiceOptions.setVoice(reedOptions, for: ReLoqCatalog.presets[0])
 check(providerSamples("Hello, testing.", voiceOptions) != originalSpeech, "edited Reed")
 voiceOptions.sampleRateHertz = 8000
-check(providerSamples("Hello, testing.", voiceOptions).count < originalSpeech.count / 2, "live rate change")
+check(providerSamples("Hello, testing.", voiceOptions).count < originalSpeech.count * 4 / 5, "live rate change")
 let standard = ReLoqSettings()
 check(providerSamples("Hello, testing.", standard) == originalSpeech, "restore defaults")
+// The NVDA add-on starts with the same values.
+check(standard.sampleRateHertz == 11025 && standard.manualWpm == 150 && standard.manualSpeed == 55 &&
+      standard.volumeGainDb == 0 && standard.camelCase && standard.camelDictionaryPriority, "defaults shared with NVDA")
+check(providerSamples("iMessage", standard) != providerSamples("imessage", standard), "camel case splits by default")
+var gained = ReLoqSettings()
+gained.volumeGainDb = 6
+let gainedSpeech = providerSamples("Hello, testing.", gained)
+check(gainedSpeech.count == originalSpeech.count && gainedSpeech != originalSpeech, "engine volume gain")
+check(providerSamples("Hello, testing.", standard) == originalSpeech, "volume gain resets")
+var camel = ReLoqSettings()
+camel.camelCase = true
+camel.camelDictionaryPriority = false
+check(!(try! ReLoqSettings.imported(camel.exported())).camelDictionaryPriority, "camel priority survives export")
+_ = providerSamples("HelloWorld", camel)
 var numbers = ReLoqSettings()
 numbers.numberMode = 1
 check(providerSamples("12345", numbers) == providerSamples("1 2 3 4 5", standard), "digit mode")

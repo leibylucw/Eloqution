@@ -1,8 +1,18 @@
-# ReLoq C
+# Eloqution
+
+Eloqution is a modified version of [ReLoq C](https://github.com/hozosch/Reloq-C) by Karl Eick and contributors, developed separately. Its goal is consistent speech across screen readers and devices: the same rate percentage gives the same speed everywhere. It is not affiliated with or endorsed by the ReLoq C authors or the makers of Eloquence.
+
+The NVDA and Linda add-on and the iPhone, iPad and Mac app are named Eloqution. The Windows SAPI5, Speech Dispatcher and Android versions, and the engine's source code, still use the ReLoq C name.
+
+## About the engine
 
 ReLoq C is a speech synthesis project that preserves the familiar character of Eloquence while improving pronunciation, responsiveness and control over the voice. Apple Eloquence serves as the reference for language behaviour and sound.
 
 The shared synthesis engine is written in C. NVDA, Android, Windows SAPI5 and Linux use the same core. The project is developed and tested with screen-reader users; language reliability, responsiveness and lower resource use remain active priorities.
+
+**Eloqution 1.0.0** gives the NVDA add-on and the iOS and Mac app a new name, one version, the same speech settings and the same defaults, and makes a speech rate sound the same across platforms. See the [release notes](docs/releases/eloqution-1.0.0.md).
+
+## Earlier ReLoq C versions
 
 **2.7.0** adds custom pause durations and a switch for reading emoji. It fixes delayed character descriptions in NVDA, US area codes at the start of a line and missing speech on Android. It also adjusts pitch changes on Android, iOS and iPadOS. See the [release notes](docs/releases/2.7.0.md).
 
@@ -44,7 +54,7 @@ Choose the package for your platform from the [latest release](https://github.co
 | Windows SAPI5 | `-setup.exe` | Installs x64 and x86 voices together on compatible Windows |
 | Linux Speech Dispatcher | `-linux-x64-*.tar.gz` or `-linux-arm64-*.tar.gz` | x86-64 or ARM64, glibc 2.35+, Speech Dispatcher 0.11+ |
 | Linda on Linux | `-synth-linux-x64-*.nvda-addon` or `-synth-linux-arm64-*.nvda-addon` | x86-64 or ARM64, glibc 2.35+ and Linda |
-| macOS | Universal ZIP, ad-hoc signed | macOS 13 or later, Apple silicon or Intel |
+| macOS | ZIP, ad-hoc signed | macOS 13 or later, Apple silicon |
 | iPhone and iPad | Unsigned IPA, requires signing | iOS or iPadOS 16 or later |
 
 See the [Apple signing instructions](apple/README.md#signing) for shared settings and dictionaries. For Linux installation instructions, see the [Linux guide](linux/README.md). If you are upgrading directly from the published 1.1 NVDA or Android package, consult the [1.1.1 transition notes](docs/releases/1.1.1.md) for the one-time identity change. Source archives are for developers and are not installable packages.
@@ -92,11 +102,11 @@ All four integrations are available. Android offers an offline TTS service, live
 
 ## Using the NVDA add-on
 
-The synthesizer is listed as **ReLoq C**. It requires NVDA 2026.1 or later in a 64-bit process. The DLL is currently built for Windows x64.
+The synthesizer is listed as **Eloqution**. It requires NVDA 2026.1 or later in a 64-bit process. The DLL is currently built for Windows x64.
 
-Install the `.nvda-addon` file from [Releases](https://github.com/hozosch/Reloq-C/releases) with NVDA, restart NVDA and press **NVDA+Control+S** to select **ReLoq C**. Choose your language and voice in NVDA's Speech settings. The ReLoq settings category manages dictionaries and offers automatic and manual package update checks.
+Install the `.nvda-addon` file from [Releases](https://github.com/leibylucw/Eloqution/releases) with NVDA, restart NVDA and press **NVDA+Control+S** to select **Eloqution**. Choose your language and voice in NVDA's Speech settings. The Eloqution settings category manages dictionaries and offers automatic and manual package update checks.
 
-To update the pronunciation dictionaries, select ReLoq C as the synthesizer and open **NVDA Settings → ReLoq C → Pronunciation dictionaries**. Choose the dictionary source, select **Apply** if you changed it, and then choose **Update dictionaries now**. This refreshes that source's `master` branch and is separate from add-on updates. Android and SAPI5 also offer dictionary updates in their settings. For Speech Dispatcher, run `reloq-dictionaries-update` to update the locally installed dictionaries; the module reloads them on the next utterance.
+To update the pronunciation dictionaries, select Eloqution as the synthesizer and open **NVDA Settings → Eloqution → Pronunciation dictionaries**. Choose the dictionary source, select **Apply** if you changed it, and then choose **Update dictionaries now**. This refreshes that source's `master` branch and is separate from add-on updates. Android and SAPI5 also offer dictionary updates in their settings. For Speech Dispatcher, run `reloq-dictionaries-update` to update the locally installed dictionaries; the module reloads them on the next utterance.
 
 The [English user guide](docs/USER-GUIDE.en.md) and [German user guide](docs/USER-GUIDE.de.md) cover languages, settings and dictionaries.
 
@@ -108,7 +118,7 @@ The [Android instructions](android/README.md) explain installation, building and
 
 ## iOS and macOS
 
-ReLoq C runs on iPhone, iPad and Mac as a system speech voice for VoiceOver, Spoken Content and apps that use `AVSpeechSynthesizer`. It's an Audio Unit speech synthesis extension with a companion settings app. Apple and Android list Mandarin for mainland China (zh-CN) and Taiwan (zh-TW) separately. NVDA combines both writing systems into one Mandarin entry. This gives Apple 17 language choices and NVDA 16, with eight voice presets each. The project also builds for Intel Macs. We recommend iOS 17 or later and macOS 14 or later. See the [Apple instructions](apple/README.md) for setup and building with Xcode.
+Eloqution runs on iPhone, iPad and Mac as a system speech voice for VoiceOver, Spoken Content and apps that use `AVSpeechSynthesizer`. It's an Audio Unit speech synthesis extension with a companion settings app. Apple and Android list Mandarin for mainland China (zh-CN) and Taiwan (zh-TW) separately. NVDA combines both writing systems into one Mandarin entry. This gives Apple 17 language choices and NVDA 16, with eight voice presets each. We recommend iOS 17 or later and macOS 14 or later. See the [Apple instructions](apple/README.md) for setup and building with Xcode.
 
 ## Linux
 
@@ -124,7 +134,7 @@ See the installation instructions in [English](docs/APPLE.en.md) or [German](doc
 
 ## Feedback and contributions
 
-Please report pronunciation errors, incomplete speech, freezes and everyday usability problems through [Issues](https://github.com/hozosch/Reloq-C/issues). Include a short example, language, voice preset, version, sample rate, and the expected and actual behaviour. Mention whether pronunciation dictionaries are enabled.
+Please report pronunciation errors, incomplete speech, freezes and everyday usability problems through [Issues](https://github.com/leibylucw/Eloqution/issues). Include a short example, language, voice preset, version, sample rate, and the expected and actual behaviour. Mention whether pronunciation dictionaries are enabled.
 
 Developer information:
 

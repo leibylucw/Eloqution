@@ -1,4 +1,4 @@
-// Main screen of the ReLoq C app: speech test and the settings pages.
+// Main screen of the Eloqution app: speech test and the settings pages.
 //
 // ReLoq C
 // Copyright (C) 2026 Karl Eick and ReLoq C contributors
@@ -27,14 +27,14 @@ struct ContentView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("ReLoq C speaks offline with the classic Eloquence character. Choose it as a "
+                    Text("Eloqution speaks offline with the classic Eloquence character. Choose it as a "
                          + "system voice for VoiceOver and Spoken Content; the settings here apply to "
-                         + "every ReLoq voice.")
+                         + "every Eloqution voice.")
                 }
 
                 if !store.shared {
                     Section("Live VoiceOver settings unavailable") {
-                        Text("ReLoq can save changes locally but cannot share them with the system voice. Check that the app and ReLoqVoices extension are signed with the same App Group.")
+                        Text("Eloqution can save changes locally but cannot share them with the system voice. Check that the app and EloqutionVoices extension are signed with the same App Group.")
                         #if os(iOS)
                         NavigationLink("Save IPA with settings") { VoicePackageView(store: store) }
                         #endif
@@ -70,14 +70,18 @@ struct ContentView: View {
                     NavigationLink("Back up and restore settings") { BackupView(store: store) }
                 }
 
-                Section("Use ReLoq C as a system voice") {
+                Section("Use Eloqution as a system voice") {
                     Text(Self.instructions)
                     Button("Refresh system voice list") {
                         AVSpeechSynthesisProviderVoice.updateSpeechVoices()
                     }
                 }
+
+                Section("About") {
+                    Text("Installed version: " + Self.version)
+                }
             }
-            .navigationTitle("ReLoq C")
+            .navigationTitle("Eloqution")
             #if os(macOS)
             .formStyle(.grouped)
             #endif
@@ -88,16 +92,23 @@ struct ContentView: View {
         }
     }
 
+    /// Same version and build number as the NVDA add-on.
+    private static let version: String = {
+        let info = Bundle.main.infoDictionary
+        let number = info?["CFBundleShortVersionString"] as? String ?? "?"
+        return "\(number) (build \(info?["CFBundleVersion"] as? String ?? "?"))"
+    }()
+
     #if os(macOS)
     private static let instructions = """
         Open System Settings, Accessibility, Spoken Content. Choose System voice, then Manage Voices, \
-        and select a ReLoq voice under its language. For VoiceOver, open VoiceOver Utility, Speech, \
-        and choose a ReLoq voice there. Changes apply to the next speech request.
+        and select an Eloqution voice under its language. For VoiceOver, open VoiceOver Utility, Speech, \
+        and choose an Eloqution voice there. Changes apply to the next speech request.
         """
     #else
     private static let instructions = """
         Open Settings, Accessibility, VoiceOver (or Spoken Content), Speech, Voice. Choose a language \
-        and select a ReLoq voice. You can add ReLoq voices to the VoiceOver rotor under Languages. \
+        and select an Eloqution voice. You can add Eloqution voices to the VoiceOver rotor under Languages. \
         Changes apply to the next speech request.
         """
     #endif

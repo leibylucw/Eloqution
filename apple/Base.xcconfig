@@ -1,8 +1,8 @@
-// Shared build settings for the ReLoq C Apple targets.
+// Shared build settings for the Eloqution Apple targets.
 // To sign for your own devices, copy Local.xcconfig.example to
 // Local.xcconfig and fill in your team and bundle identifier.
 
-RELOQ_BUNDLE_ID = org.reloq.tts.apple
+RELOQ_BUNDLE_ID = io.github.leibylucw.eloqution
 DEVELOPMENT_TEAM =
 CODE_SIGN_STYLE = Automatic
 

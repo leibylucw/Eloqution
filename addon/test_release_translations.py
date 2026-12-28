@@ -7,8 +7,8 @@ import re
 from build_translations import translation_entries
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCES=('addon/synth/synthDrivers/reloqC/__init__.py',
-         'addon/synth/globalPlugins/reloqCDictionaries/__init__.py',
+SOURCES=('addon/synth/synthDrivers/eloqution/__init__.py',
+         'addon/synth/globalPlugins/eloqutionDictionaries/__init__.py',
          'nvda/_reloq_languages.py','addon/build_translations.py')
 LOCALES=('an','de','el','es','fa','fi','fr','it','ja','ko','pt_BR','zh_CN','zh_TW')
 
@@ -32,7 +32,7 @@ def main():
         assert f'locale/{locale}/manifest.ini' in entries
     # Language names stay the catalog's original stable names in the selector;
     # adding UI translations must not force them through gettext.
-    source=(ROOT/'addon/synth/synthDrivers/reloqC/__init__.py').read_text(encoding='utf8')
+    source=(ROOT/'addon/synth/synthDrivers/eloqution/__init__.py').read_text(encoding='utf8')
     assert 'info.displayName = language.name' in source
     print(f'Passed {len(messages)} interface strings in {len(LOCALES)} locales and preserved language names.')
 

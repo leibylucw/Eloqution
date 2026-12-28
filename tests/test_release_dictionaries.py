@@ -28,15 +28,15 @@ def main():
                                            'reloq-c-android-x86_64-1.4.0.apk'}
     assert linux_names('2.0.0') == ()
     assert set(linux_names('2.1.0')) == {'reloq-c-linux-x64-2.1.0.tar.gz',
-                                        'reloq-c-synth-linux-x64-2.1.0.nvda-addon'}
+                                        'eloqution-synth-linux-x64-2.1.0.nvda-addon'}
     assert set(linux_names('2.3.1')) == {'reloq-c-linux-x64-2.3.1.tar.gz',
-                                        'reloq-c-synth-linux-x64-2.3.1.nvda-addon'}
+                                        'eloqution-synth-linux-x64-2.3.1.nvda-addon'}
     assert set(linux_names('2.3.2')) == {'reloq-c-linux-x64-2.3.2.tar.gz',
-                                        'reloq-c-synth-linux-x64-2.3.2.nvda-addon'}
+                                        'eloqution-synth-linux-x64-2.3.2.nvda-addon'}
     assert set(linux_names('2.4.0')) == {'reloq-c-linux-x64-2.4.0.tar.gz',
-                                        'reloq-c-synth-linux-x64-2.4.0.nvda-addon',
+                                        'eloqution-synth-linux-x64-2.4.0.nvda-addon',
                                         'reloq-c-linux-arm64-2.4.0.tar.gz',
-                                        'reloq-c-synth-linux-arm64-2.4.0.nvda-addon'}
+                                        'eloqution-synth-linux-arm64-2.4.0.nvda-addon'}
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
         snapshot = root / 'snapshot'
@@ -49,7 +49,7 @@ def main():
         manifest = {'repository': 'eigencrow/IBMTTSDictionaries', 'branch': 'master',
                     'commit': 'a' * 40, 'files': records}
         (snapshot / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
-        prefixes = ('synthDrivers/reloqC/communityDictionaries/', 'assets/community/',
+        prefixes = ('synthDrivers/eloqution/communityDictionaries/', 'assets/community/',
                     'assets/community/', 'dictionaries/', 'dictionaries/')
         archives = []
         for i, prefix in enumerate(prefixes):

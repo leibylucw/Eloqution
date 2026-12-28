@@ -39,22 +39,22 @@ struct ReLoqSampleRate: Hashable, Identifiable {
 
 enum ReLoqCatalog {
     static let languages: [ReLoqLanguage] = [
-        .init(dialect: 0x0001_0000, locale: "en-US", name: "American English", sample: "Hello, this is ReLoq C speaking."),
-        .init(dialect: 0x0001_0001, locale: "en-GB", name: "British English", sample: "Hello, this is ReLoq C speaking."),
-        .init(dialect: 0x0002_0000, locale: "es-ES", name: "Castilian Spanish", sample: "Hola, soy ReLoq C."),
-        .init(dialect: 0x0002_0001, locale: "es-MX", name: "Latin American Spanish", sample: "Hola, soy ReLoq C."),
-        .init(dialect: 0x0003_0000, locale: "fr-FR", name: "French", sample: "Bonjour, ici ReLoq C."),
-        .init(dialect: 0x0003_0001, locale: "fr-CA", name: "French Canadian", sample: "Bonjour, ici ReLoq C."),
-        .init(dialect: 0x0004_0000, locale: "de-DE", name: "German", sample: "Hallo, hier spricht ReLoq C."),
-        .init(dialect: 0x0005_0000, locale: "it-IT", name: "Italian", sample: "Ciao, sono ReLoq C."),
-        .init(dialect: 0x0006_0000, locale: "zh-CN", name: "Mandarin Chinese", sample: "你好，我是 ReLoq C。"),
-        .init(dialect: 0x0006_0001, locale: "zh-TW", name: "Taiwanese Mandarin", sample: "你好，我是 ReLoq C。"),
-        .init(dialect: 0x0007_0000, locale: "pt-BR", name: "Brazilian Portuguese", sample: "Olá, aqui fala o ReLoq C."),
-        .init(dialect: 0x0008_0000, locale: "ja-JP", name: "Japanese", sample: "こんにちは、ReLoq C です。"),
-        .init(dialect: 0x0009_0000, locale: "fi-FI", name: "Finnish", sample: "Hei, tässä puhuu ReLoq C."),
-        .init(dialect: 0x000a_0000, locale: "ko-KR", name: "Korean", sample: "안녕하세요, ReLoq C입니다."),
-        .init(dialect: 0x0012_0000, locale: "el-GR", name: "Greek", sample: "Γεια σας, εδώ ReLoq C."),
-        .init(dialect: 0x0013_0000, locale: "an-ES", name: "Aragonese", sample: "Ola, soi ReLoq C."),
+        .init(dialect: 0x0001_0000, locale: "en-US", name: "American English", sample: "Hello, this is Eloqution speaking."),
+        .init(dialect: 0x0001_0001, locale: "en-GB", name: "British English", sample: "Hello, this is Eloqution speaking."),
+        .init(dialect: 0x0002_0000, locale: "es-ES", name: "Castilian Spanish", sample: "Hola, soy Eloqution."),
+        .init(dialect: 0x0002_0001, locale: "es-MX", name: "Latin American Spanish", sample: "Hola, soy Eloqution."),
+        .init(dialect: 0x0003_0000, locale: "fr-FR", name: "French", sample: "Bonjour, ici Eloqution."),
+        .init(dialect: 0x0003_0001, locale: "fr-CA", name: "French Canadian", sample: "Bonjour, ici Eloqution."),
+        .init(dialect: 0x0004_0000, locale: "de-DE", name: "German", sample: "Hallo, hier spricht Eloqution."),
+        .init(dialect: 0x0005_0000, locale: "it-IT", name: "Italian", sample: "Ciao, sono Eloqution."),
+        .init(dialect: 0x0006_0000, locale: "zh-CN", name: "Mandarin Chinese", sample: "你好，我是 Eloqution。"),
+        .init(dialect: 0x0006_0001, locale: "zh-TW", name: "Taiwanese Mandarin", sample: "你好，我是 Eloqution。"),
+        .init(dialect: 0x0007_0000, locale: "pt-BR", name: "Brazilian Portuguese", sample: "Olá, aqui fala o Eloqution."),
+        .init(dialect: 0x0008_0000, locale: "ja-JP", name: "Japanese", sample: "こんにちは、Eloqution です。"),
+        .init(dialect: 0x0009_0000, locale: "fi-FI", name: "Finnish", sample: "Hei, tässä puhuu Eloqution."),
+        .init(dialect: 0x000a_0000, locale: "ko-KR", name: "Korean", sample: "안녕하세요, Eloqution입니다."),
+        .init(dialect: 0x0012_0000, locale: "el-GR", name: "Greek", sample: "Γεια σας, εδώ Eloqution."),
+        .init(dialect: 0x0013_0000, locale: "an-ES", name: "Aragonese", sample: "Ola, soi Eloqution."),
         .init(dialect: 0x0014_0000, locale: "ca-ES", name: "Catalan (Central)", sample: "Bon dia. Aquesta és una prova de veu en català central."),
     ]
 
@@ -76,7 +76,7 @@ enum ReLoqCatalog {
         .init(hertz: 48000, code: 6),
     ]
 
-    /// The device's language when ReLoq offers it, otherwise American English.
+    /// The device's language when Eloqution offers it, otherwise American English.
     static var defaultLanguage: ReLoqLanguage {
         let locale = Locale.current
         let code = locale.language.languageCode?.identifier ?? "en"
@@ -86,16 +86,16 @@ enum ReLoqCatalog {
             ?? languages[0]
     }
 
-    static let identifierPrefix = "org.reloq.tts.voice."
+    static let identifierPrefix = "io.github.leibylucw.eloqution.voice."
 
     /// Stable identifier for one language and preset, e.g.
-    /// `org.reloq.tts.voice.en-US.Reed`.
+    /// `io.github.leibylucw.eloqution.voice.en-US.Reed`.
     static func voiceIdentifier(_ language: ReLoqLanguage, _ preset: ReLoqPreset) -> String {
         identifierPrefix + language.locale + "." + preset.name
     }
 
     static func voiceName(_ language: ReLoqLanguage, _ preset: ReLoqPreset) -> String {
-        "ReLoq \(preset.name) (\(language.name))"
+        "Eloqution \(preset.name) (\(language.name))"
     }
 
     /// Resolves an identifier produced by `voiceIdentifier`. Unknown or

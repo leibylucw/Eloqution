@@ -142,7 +142,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
          platform="windows"):
     global LIBRARY_NAME
     _tag, LIBRARY_NAME, check_library, _build = PLATFORMS[platform]
-    library_entry = "synthDrivers/reloqC/" + LIBRARY_NAME
+    library_entry = "synthDrivers/eloqution/" + LIBRARY_NAME
     if platform.startswith("linux") and not sys.platform.startswith("linux"):
         raise SystemExit("the Linux package is tested on Linux")
     # ctypes keeps a loaded Windows module mapped until process exit, even
@@ -166,13 +166,13 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
             assert len(server.calls) == 1 and server.calls[0].endswith("/branches/master")
         with zipfile.ZipFile(package) as archive:
             names = set(archive.namelist())
-            assert "synthDrivers/reloqC/__init__.py" in names
+            assert "synthDrivers/eloqution/__init__.py" in names
             assert library_entry in names
             assert not any(name.endswith((".dll", ".so")) and name != library_entry for name in names)
             assert archive.getinfo(library_entry).compress_type == zipfile.ZIP_LZMA
             assert all(info.compress_type == zipfile.ZIP_DEFLATED for info in archive.infolist()
                        if info.filename != library_entry)
-            wordseg = "synthDrivers/reloqC/wordseg-data/"
+            wordseg = "synthDrivers/eloqution/wordseg-data/"
             american = (ROOT / "nvda/wordseg-data/enus-pieces").read_bytes()
             british = (ROOT / "nvda/wordseg-data/engb-pieces").read_bytes()
             assert archive.read(wordseg + "enus-pieces") == american
@@ -180,7 +180,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
             if british != american:
                 assert archive.read(wordseg + "engb-pieces") == british
             assert not any(name.endswith(".rlex") for name in names)
-            assert "synthDrivers/reloqC/_reloq_unicode.py" not in names
+            assert "synthDrivers/eloqution/_reloq_unicode.py" not in names
             assert "doc/licenses/Unicode-LICENSE.txt" in names
             assert "doc/licenses/FestCat-LICENSE.txt" in names
             licenses={"doc/licenses/OpenEVV-LICENSE.txt", "doc/licenses/OpenEVV-NOTICE.txt",
@@ -192,16 +192,16 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
             if persian_package:
                 assert b"Persian and Pinglish test" in archive.read("manifest.ini")
                 assert "Persisch- und Pinglish-Test" in archive.read("locale/de/manifest.ini").decode("utf-8")
-                assert "synthDrivers/reloqC/_persian/nvda_driver_probe.py" in names
+                assert "synthDrivers/eloqution/_persian/nvda_driver_probe.py" in names
             else:
-                assert b'name = "reloqC"' in archive.read("manifest.ini"), "upgrade identity changed"
-                assert b'summary = "ReLoq C"' in archive.read("manifest.ini"), "add-on name is inconsistent"
-                assert b'Karl Eick and ReLoq C contributors' in archive.read("manifest.ini")
-                assert 'summary = "ReLoq C"' in archive.read("locale/de/manifest.ini").decode("utf-8")
+                assert b'name = "eloqution"' in archive.read("manifest.ini"), "upgrade identity changed"
+                assert b'summary = "Eloqution"' in archive.read("manifest.ini"), "add-on name is inconsistent"
+                assert b'based on ReLoq C by Karl Eick and contributors' in archive.read("manifest.ini")
+                assert 'summary = "Eloqution"' in archive.read("locale/de/manifest.ini").decode("utf-8")
                 assert b"sixteen language variants" in archive.read("manifest.ini")
                 assert "Japanisch" in archive.read("locale/de/manifest.ini").decode("utf-8")
                 assert "Griechisch" in archive.read("locale/de/manifest.ini").decode("utf-8")
-            assert "globalPlugins/reloqCDictionaries/__init__.py" in names
+            assert "globalPlugins/eloqutionDictionaries/__init__.py" in names
             assert not any("__pycache__" in name or name.endswith(".pyc")
                            for name in names)
             check_library(archive.read(library_entry))
@@ -316,7 +316,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
             with (mock.patch.object(ctypes, "sizeof", return_value=8),
                   mock.patch.object(ctypes, "WinDLL", create=True,
                                     return_value=types.SimpleNamespace(eciSpeedFromRate=engine_speed))):
-                driver_module = importlib.import_module("synthDrivers.reloqC")
+                driver_module = importlib.import_module("synthDrivers.eloqution")
                 for percent in range(101):
                     assert driver_module._native_speed(percent) == engine_speed(percent, 0)
                     assert driver_module._native_speed(percent, True) == engine_speed(percent, 1)
@@ -324,9 +324,9 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                 # The driver selects the library its package carries; the
                 # Linux check really loads the extracted shared object.
                 assert driver_module.DLL.name == LIBRARY_NAME
-                updates = importlib.import_module("synthDrivers.reloqC._reloq_updates")
+                updates = importlib.import_module("synthDrivers.eloqution._reloq_updates")
                 assert updates.installed_platform() == PLATFORMS[platform][0]
-                assert updates.PACKAGE.fullmatch(f"reloq-c-synth-{PLATFORMS[platform][0]}-9.9.9.nvda-addon")
+                assert updates.PACKAGE.fullmatch(f"eloqution-synth-{PLATFORMS[platform][0]}-9.9.9.nvda-addon")
                 assert driver_module.SynthDriver.check()
                 with mock.patch.object(ctypes, "sizeof", return_value=4):
                     assert not driver_module.SynthDriver.check()
@@ -338,11 +338,11 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                     return
                 driver = driver_module.SynthDriver()
                 active_driver.append(driver)
-                assert driver.name == "reloqC"
+                assert driver.name == "eloqution"
                 assert driver._get_language() == "de_DE"
                 assert driver.voice == "1"
                 assert list(driver.availableVoices) == list(map(str, range(1, 9)))
-                assert driver.description == "ReLoq C"
+                assert driver.description == "Eloqution"
                 assert driver.availableLanguages["de_DE"].displayName == "German"
                 assert isinstance(driver.availableLanguages["de_DE"], sys.modules["synthDriverHandler"].LanguageInfo)
                 assert [v.displayName for v in driver.availableVoices.values()] == [
@@ -365,7 +365,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                 assert PitchCommand in driver.supportedCommands
                 assert CharacterModeCommand in driver.supportedCommands
                 assert [setting.id for setting in driver.supportedSettings] == [
-                    "language", "voice", "rate", "rateBoost", "originalAcousticClock", "pitch", "inflection", "pitchDeclination", "volume", "headSize", "roughness", "breathiness", "abbreviationDictionary", "phrasePrediction", "originalQuestions", "voiceTags", "ignoreSSML", "smartSymbols", "readEmoji", "smartEmoji", "_dictionaryCommunity", "numberMode", "digitThreshold", *[k for k, _, _ in driver_module.CUSTOM_PAUSES], "_nativePauseDefaults", "sampleRate", "mellowMode", "_acousticClockMask", "_pitchHertz", "_pitchInHertz", "_rateWpm", "_rateInWpm", "_eqEnabled", "_eqPreset", "_eqCustomLow", "_eqCustomMid", "_eqCustomHigh", *[f"_eqFilter{i}{field}" for i in range(1,6) for field in ("Enabled","Frequency","Gain","Width")], "_wordSegmentation", "_camelCase", "_camelDictionaryPriority"]
+                    "language", "voice", "rate", "rateBoost", "originalAcousticClock", "pitch", "inflection", "pitchDeclination", "volume", "volumeGain", "voiceModel", "headSize", "roughness", "breathiness", "abbreviationDictionary", "phrasePrediction", "originalQuestions", "voiceTags", "ignoreSSML", "smartSymbols", "readEmoji", "smartEmoji", "_dictionaryCommunity", "numberMode", "digitThreshold", *[k for k, _, _ in driver_module.CUSTOM_PAUSES], "_nativePauseDefaults", "sampleRate", "mellowMode", "_acousticClockMask", "_pitchHertz", "_pitchInHertz", "_rateWpm", "_rateInWpm", "_rateEci", "_rateInEci", "_eqEnabled", "_eqPreset", "_eqCustomLow", "_eqCustomMid", "_eqCustomHigh", *[f"_eqFilter{i}{field}" for i in range(1,6) for field in ("Enabled","Frequency","Gain","Width")], "_wordSegmentation", "_camelCase", "_camelDictionaryPriority"]
                 assert driver.supportedSettings[0].availableInSettingsRing
                 decline_setting = next(item for item in driver.supportedSettings if item.id == "pitchDeclination")
                 assert decline_setting.availableInSettingsRing
@@ -374,6 +374,19 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                 assert not any(hasattr(driver, '_'+name) for name in
                                ('glideOpening', 'glideBackness', 'glideSoftness'))
                 driver.initSettings()
+                # A saved profile without a model keeps its preset's model.
+                assert next(s for s in driver.supportedSettings if s.id == "voiceModel").defaultVal is None
+                assert (driver.volumeGain, driver.voiceModel) == ("0", "0")
+                assert list(driver.availableVolumegains) == ["0", "3", "6", "9", "12"]
+                assert [v.displayName for v in driver.availableVoicemodels.values()] == [
+                    translation.gettext("Male"), translation.gettext("Female")]
+                for name, bad in (("volumeGain", "5"), ("voiceModel", "2")):
+                    try:
+                        setattr(driver, name, bad)
+                    except ValueError:
+                        pass
+                    else:
+                        raise AssertionError(name)
                 panel = SettingsPanel(driver)
                 for setting in driver.supportedSettings:
                     value = getattr(driver, setting.id)
@@ -401,8 +414,8 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                     assert manager.bundled == driver_module.DLL.with_name("communityDictionaries")
                     assert manager.cache == manager.bundled / ".cache"
                     assert Path(worker.dictionary_paths[-1]).parent == manager.cache
-                    assert manager.settings_path == path / "profile" / "reloqCDictionaries.json"
-                    assert not (path / "profile" / "reloqCommunityDictionaries").exists()
+                    assert manager.settings_path == path / "profile" / "eloqutionDictionaries.json"
+                    assert not (path / "profile" / "eloqutionCommunityDictionaries").exists()
                     until(lambda: any(item[0] == "warning" and item[1][0].startswith("Community dictionary refresh failed") for item in notifications))
                     notifications[:] = [item for item in notifications if not (
                         item[0] == "warning" and item[1][0].startswith("Community dictionary refresh failed"))]
@@ -412,10 +425,10 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                 assert driver.communityDictionaries is False
                 # The same real NVDA GUI method rejects the shipped 0.2.54 getter.
                 legacy_namespace = {"__file__": driver_module.__file__,
-                    "__name__": "synthDrivers.reloqC.legacy", "__package__": "synthDrivers.reloqC"}
+                    "__name__": "synthDrivers.eloqution.legacy", "__package__": "synthDrivers.eloqution"}
                 # This historical GUI fixture imports the old normalizer;
                 # load it only for the fixture, never into the new package.
-                legacy_name = "synthDrivers.reloqC._reloq_unicode"
+                legacy_name = "synthDrivers.eloqution._reloq_unicode"
                 spec = importlib.util.spec_from_file_location(legacy_name, ROOT / "nvda/_reloq_unicode.py")
                 legacy_module = importlib.util.module_from_spec(spec)
                 sys.modules[legacy_name] = legacy_module
@@ -505,7 +518,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                                              ("en-US", False, False), ("en-US", False, True), ("en-US", True, False),
                                              ("en-US", True, True)):
                     driver._wordSegmentation, driver._camelCase = segment, camel
-                    words = ("CDs", "DVDs", "IDs", "PDFs", "URLs", "PACs", "FAQs", "SMSs", "MP3", "CDs3")
+                    words = ("CDs", "DVDs", "IDs", "PDFs", "URLs", "PACs", "FAQs", "SMSs", "MP3", "CDs3", "A4", "x64")
                     if camel or (segment and lang == "en-US"):
                         words += ("BlindCDs",)
                     for word in words:
@@ -1113,7 +1126,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                 assert worker.closed and players[0].closed
                 # A test-only second module proves profile restoration selects
                 # language before validating a voice unavailable in German.
-                language_api = importlib.import_module("synthDrivers.reloqC._reloq_languages")
+                language_api = importlib.import_module("synthDrivers.eloqution._reloq_languages")
                 english = replace(english, voices=(language_api.Voice("9", "Test voice"),))
                 with mock.patch.object(driver_module, "LANGUAGES", {german.id: german, english.id: english}):
                     engines_before_profile = len(Engine.instances)
@@ -1369,15 +1382,35 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                         fresh.initSettings()
                         assert not hasattr(fresh, '_f0GlideMs'), 'F0 glide is controlled only by its tag'
                         assert not fresh._pitchInHertz and fresh.pitch == 65
-                        assert not fresh._wordSegmentation and not fresh._camelCase
+                        assert not fresh._wordSegmentation and fresh._camelCase
                         assert fresh._camelDictionaryPriority
-                        fresh._wordSegmentation = fresh._camelCase = True
+                        fresh._wordSegmentation, fresh._camelCase = True, False
                         fresh._camelDictionaryPriority = False
                         fresh.saveSettings()
                         assert profile["speech"][fresh.name]["_wordSegmentation"] is True
-                        assert profile["speech"][fresh.name]["_camelCase"] is True
+                        assert profile["speech"][fresh.name]["_camelCase"] is False
                         assert profile["speech"][fresh.name]["_camelDictionaryPriority"] is False
                         fresh.configure_pitch_hertz(True, 151)
+                        assert (fresh._rateInEci, fresh._rateEci, fresh._rateInWpm, fresh._rateWpm) == (False, 55, False, 150)
+                        fresh.configure_rate_eci(True, 70)
+                        assert fresh._base_speed() == fresh._applied_speed == 70
+                        fresh.configure_rate_wpm(True, 151)
+                        assert not fresh._rateInEci and fresh._applied_speed == engine_speed(fresh.rate, 0)
+                        fresh.configure_rate_eci(True, 0)
+                        assert not fresh._rateInWpm and fresh._applied_wpm == 0 and fresh._applied_speed == 0
+                        fresh.volumeGain = "6"
+                        fresh.saveSettings()
+                        assert profile["speech"][fresh.name]["_rateInEci"] is True
+                        assert profile["speech"][fresh.name]["volumeGain"] == "6"
+                        fresh.rate = fresh.rate
+                        assert not fresh._rateInEci and fresh._applied_speed == engine_speed(fresh.rate, 0)
+                        assert ui_messages[-1] == translation.gettext("Fixed ECI speed off; using the normal rate scale.")
+                        fresh.volumeGain = "0"
+                        fresh.voice = "2"
+                        assert fresh.voiceModel == "1", "a preset selects its model"
+                        fresh.voiceModel = "0"
+                        assert fresh.voice == "2" and fresh.voiceModel == "0"
+                        fresh.voice = "1"
                         fresh.configure_rate_wpm(True, 151)
                         fresh.configure_equalizer(True, 4, 6, -2, 3)
                         filters=list(fresh.equalizer_filters());filters[0]=(True,777,6,50)
@@ -1398,6 +1431,9 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                         parts = driver_module._parts([commands.RateCommand(multiplier=2), "A", commands.RateCommand(), "B"],
                                                      base_rate=50, base_wpm=150)
                         assert [(p.parameter,p.value) for p in parts if isinstance(p,driver_module.EciProsody)] == [(8,300),(8,150)]
+                        parts = driver_module._parts([commands.RateCommand(multiplier=2), "A", commands.RateCommand(), "B"],
+                                                     base_rate=50, base_eci=70)
+                        assert [(p.parameter,p.value) for p in parts if isinstance(p,driver_module.EciProsody)] == [(6,140),(6,70)]
                         config_api.conf["speech"][fresh.name]["_pitchHertz"] = 152
                         fresh.loadSettings(onlyChanged=True)
                         assert fresh._pitchInHertz and fresh._pitchHertz == 152
@@ -1415,7 +1451,7 @@ def main(inspect_adapter=None, dll_path=None, inspect_only=False, package_path=N
                                 fresh._eqCustomMid,fresh._eqCustomHigh)==(True,4,6,-2,3)
                         assert fresh.equalizer_filters()[0]==(True,777,6,50)
                         assert fresh.equalizer_filters()[4]==(True,22000,-4,150)
-                        assert fresh._wordSegmentation and fresh._camelCase
+                        assert fresh._wordSegmentation and not fresh._camelCase
                         assert not fresh._camelDictionaryPriority
                         fresh.voice = "2"
                         fresh.language = "en_US"

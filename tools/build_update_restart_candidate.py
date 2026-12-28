@@ -19,10 +19,10 @@ from pe_format import assert_x64_pe, assert_x86_64_elf, glibc_floor
 
 BASELINE_SHA256 = 'f4d5f4d35058725a7136bc64b9295b7f135283425427e0b8189163e64b6c9c20'
 BASELINE_COMMIT = '7f591a3283554891e272e074c5a04d79291797ae'
-ENGINE = 'synthDrivers/reloqC/eci.dll'
-LINUX_ENGINE = 'synthDrivers/reloqC/libreloq_eci.so'
+ENGINE = 'synthDrivers/eloqution/eci.dll'
+LINUX_ENGINE = 'synthDrivers/eloqution/libreloq_eci.so'
 PROBE = 'globalPlugins/reloqUpdateRestartProbe.py'
-PLUGIN = 'globalPlugins/reloqCDictionaries/__init__.py'
+PLUGIN = 'globalPlugins/eloqutionDictionaries/__init__.py'
 
 
 def main():
@@ -42,7 +42,7 @@ def main():
         raise ValueError('Unexpected candidate version')
     changes = {
         'manifest.ini': manifest,
-        PLUGIN: (ROOT / 'addon/synth/globalPlugins/reloqCDictionaries/__init__.py').read_bytes(),
+        PLUGIN: (ROOT / 'addon/synth/globalPlugins/eloqutionDictionaries/__init__.py').read_bytes(),
     }
     if args.probe:
         changes[PROBE] = (ROOT / 'tools/reloq_update_restart_probe.py').read_bytes()

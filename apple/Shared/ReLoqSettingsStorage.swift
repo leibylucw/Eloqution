@@ -35,7 +35,7 @@ struct ReLoqSettingsStorage {
         #endif
         for id in candidates(configured: configured, appIdentifier: appID) {
             if let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: id) {
-                let root = container.appendingPathComponent("Library/Application Support/ReLoq", isDirectory: true)
+                let root = container.appendingPathComponent("Library/Application Support/Eloqution", isDirectory: true)
                 return Self(group: id, root: root, defaults: UserDefaults(suiteName: id) ?? .standard)
             }
         }

@@ -18,7 +18,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, self._show, self._item)
 
     def _show(self, event):
-        from globalPlugins.reloqCDictionaries import show_update_dialog
+        from globalPlugins.eloqutionDictionaries import show_update_dialog
         notes = ('Beispiel für den Änderungsverlauf:\n\n- Verbesserte Aussprache.\n'
                  '- Ein Update-Dialog mit direkt erreichbarem Installationsknopf.\n\n'
                  'Dies ist nur ein lokaler Test.' if self._german else

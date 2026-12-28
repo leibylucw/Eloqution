@@ -37,9 +37,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._updates = None
 
     def _prepare(self, event):
-        from synthDrivers.reloqC import _reloq_updates
+        from synthDrivers.eloqution import _reloq_updates
         from gui.settingsDialogs import NVDASettingsDialog
-        from globalPlugins.reloqCDictionaries import EloquenceSettingsPanel
+        from globalPlugins.eloqutionDictionaries import EloquenceSettingsPanel
 
         self._restore()
         self._updates = _reloq_updates
@@ -55,7 +55,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     raise ValueError('Unexpected test update')
                 root = Path(__file__).resolve().parents[1]
                 platform = 'linux-x64' if sys.platform.startswith('linux') else 'x64'
-                target = Path(directory) / f'reloq-c-synth-{platform}-2.1.4-dev26.nvda-addon'
+                target = Path(directory) / f'eloqution-synth-{platform}-2.1.4-dev26.nvda-addon'
                 with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=3) as archive:
                     for path in sorted(root.rglob('*')):
                         if not path.is_file() or path.is_symlink() or '__pycache__' in path.parts:

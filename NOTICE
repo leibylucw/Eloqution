@@ -1,3 +1,11 @@
+Eloqution
+Eloqution is a modified version of ReLoq C (https://github.com/hozosch/Reloq-C),
+based on version 2.7.0 and changed since 2026-12-27. The changes include the
+name, identifiers, universal speech rate, engine volume gain and settings. The
+modified version is distributed under the same license, GPL-3.0-or-later. It is
+developed separately and is not endorsed by the ReLoq C authors. The notices
+below apply to it.
+
 ReLoq C
 Copyright (C) 2026 Karl Eick and ReLoq C contributors
 
@@ -29,7 +37,7 @@ The installable binaries include the applicable component notices. Anyone
 redistributing eci.dll, libreloq_eci.so or sd_reloq must also comply with GPL-3.0-or-later for the combined
 ReLoq C binary, including provision of its complete corresponding source and
 build scripts, and preserve the applicable third-party notices. The matching
-source is in https://github.com/hozosch/Reloq-C at the package's source commit.
+source is in https://github.com/leibylucw/Eloqution at the package's source commit.
 The GPL text is also available at https://www.gnu.org/licenses/gpl-3.0.html.
 
 This notice covers ReLoq C; it grants no rights to proprietary Eloquence,

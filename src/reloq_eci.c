@@ -22,6 +22,7 @@
 #include "reloq_english_voice.h"
 #include "reloq_voice_controls.h"
 #include "reloq_equalizer.h"
+#include "reloq_volume_gain.h"
 #include "reloq_wordseg.h"
 
 #include <limits.h>
@@ -190,7 +191,7 @@ struct reloq_eci_engine {
     int word_segmentation,camel_case,camel_ignore_dictionary,pitch_glide_ms,pitch_smoothing,pitch_declination;
     int eq_low,eq_mid,eq_high;
     int eq_filters[RELOQ_EQ_FILTER_COUNT][RELOQ_ECI_EQ_FILTER_STRIDE];
-    int pause_mode, read_emoji;
+    int pause_mode, read_emoji, volume_gain;
     int pause_ms[RELOQ_ECI_PAUSE_OTHER-RELOQ_ECI_PAUSE_PERIOD+1];
     int head_size,roughness,breathiness,gender;
     int german_glide_opening,german_glide_backness,german_glide_softness;
@@ -390,11 +391,14 @@ struct pcm_bridge {
     int inline_volume;
     struct reloq_equalizer equalizer;
     int equalizer_initialized;
+    struct reloq_volume_gain gain;
+    int gain_active;
     size_t pcm_period, pcm_phase, pcm_used, pcm_early;
 };
 
 static int send_pcm(void *context, const int16_t *pcm, size_t samples);
 static int flush_pcm(struct pcm_bridge *bridge);
+static int drain_gain(struct pcm_bridge *bridge);
 static int sample_hz(int code);
 
 struct preflight_cancel {
@@ -498,7 +502,7 @@ static int send_generic_index(void *context, size_t ordinal)
 {
     struct pcm_bridge *bridge = context;
     if (ordinal >= bridge->mark_count) return -1;
-    if (flush_pcm(bridge)) return -1;
+    if (flush_pcm(bridge) || drain_gain(bridge)) return -1;
     int status = send_index(bridge->engine, bridge->marks[ordinal].value);
     if (status == RELOQ_ECI_CALLBACK) bridge->callback_refused = 1;
     return status == RELOQ_ECI_OK ? 0 : -1;
@@ -603,6 +607,7 @@ static int synthesize_generic(struct reloq_eci_engine *e,
     reloq61_pitch_declination_scope(previous_declination);
     reloq_wordseg_scope(wordseg);
     free(english_indices);free(english_pitch);
+    if(rendered==RELOQ_DE_UTTERANCE_OK&&drain_gain(&bridge))rendered=RELOQ_DE_UTTERANCE_SINK;
     if(preflight_cancelled(&cancel_check)||reloq_session_cancelled(e->text_session))return RELOQ_ECI_CANCELLED;
     if(rendered==RELOQ_DE_UTTERANCE_OK)return RELOQ_ECI_OK;
     e->failure_stage=RELOQ_ECI_STAGE_ACOUSTIC;e->failure_utf8_offset=-1;
@@ -698,7 +703,7 @@ static struct reloq_repeat_options reading_options(const struct reloq_eci_engine
 
 static void reading_defaults(struct reloq_eci_engine *e)
 {
-    e->read_emoji=1;
+    e->read_emoji=1;e->volume_gain=0;
     for(size_t i=0;i<sizeof e->pause_ms/sizeof e->pause_ms[0];++i)
         e->pause_ms[i]=RELOQ_ECI_PAUSE_NATIVE;
 }
@@ -1527,6 +1532,7 @@ int ECICALL eciGetParam(ECIHand handle, int parameter)
     case RELOQ_ECI_REAL_WORLD_UNITS:return e->real_world_units;
     case RELOQ_ECI_PROCESS_TAGS: return e->process_tags;
     case RELOQ_ECI_READ_EMOJI: return e->read_emoji;
+    case RELOQ_ECI_VOLUME_GAIN: return e->volume_gain;
     case RELOQ_ECI_NUMBER_READING: return e->number_reading;
     case RELOQ_ECI_DIGIT_THRESHOLD: return e->digit_threshold;
     case RELOQ_ECI_REPEAT_COUNTS: return e->repeat_counts;
@@ -1743,6 +1749,9 @@ int ECICALL eciSetParam(ECIHand handle, int parameter, int value)
     case RELOQ_ECI_READ_EMOJI:
         if(value<0 || value>1)return eci_refuse(e,-1);
         e->read_emoji=value;break;
+    case RELOQ_ECI_VOLUME_GAIN:
+        if(value<0 || value>RELOQ_VOLUME_GAIN_MAX_DB)return eci_refuse(e,-1);
+        e->volume_gain=value;break;
     case RELOQ_ECI_PAUSE_MODE:
         if(value<0 || value>3)return eci_refuse(e,-1);
         e->pause_mode=value;break;
@@ -1870,6 +1879,24 @@ static int flush_pcm(struct pcm_bridge *b)
     return 0;
 }
 
+/* Deliver the limiter's pending samples, so that an index or the end of an
+ * utterance follows exactly the samples it would follow without gain. */
+static int drain_gain(struct pcm_bridge *b)
+{
+    struct reloq_eci_engine *e = b->engine;
+    size_t count;
+    while (b->gain_active && (count = reloq_volume_gain_drain(
+            &b->gain, e->output, (size_t)e->output_samples)) != 0) {
+        if (reloq_session_cancelled(b->session)) return -1;
+        int status=notify_callback(e,RELOQ_ECI_WAVEFORM_BUFFER,(int)count);
+        if(status!=RELOQ_ECI_OK) {
+            b->callback_refused=status==RELOQ_ECI_CALLBACK;
+            return -1;
+        }
+    }
+    return 0;
+}
+
 static int send_pcm(void *context, const int16_t *pcm, size_t samples)
 {
     struct pcm_bridge *b = context;
@@ -1904,10 +1931,18 @@ static int send_pcm(void *context, const int16_t *pcm, size_t samples)
             }
             if(reloq_equalizer_init_extended(&b->equalizer,sample_hz(e->sample_rate_code),
                 e->eq_low-12,e->eq_mid-12,e->eq_high-12,peaks))return -1;
+            /* The exact reference mode keeps its own PCM path. */
+            if(e->volume_gain && e->voice_mode==RELOQ_ECI_VOICE_GENERIC) {
+                if(reloq_volume_gain_init(&b->gain,sample_hz(e->sample_rate_code),
+                    e->volume_gain))return -1;
+                b->gain_active=1;
+            }
             b->equalizer_initialized=1;
         }
         reloq_equalizer_process(&b->equalizer,e->output,count);
-        int status=notify_callback(e,RELOQ_ECI_WAVEFORM_BUFFER,(int)count);
+        size_t ready=b->gain_active?
+            reloq_volume_gain_process(&b->gain,e->output,count):count;
+        int status=ready?notify_callback(e,RELOQ_ECI_WAVEFORM_BUFFER,(int)ready):RELOQ_ECI_OK;
         if(status!=RELOQ_ECI_OK) {
             b->callback_refused=status==RELOQ_ECI_CALLBACK;
             return -1;
@@ -1981,6 +2016,8 @@ int reloq_eci_render_controls(ECIHand handle, const float *controls,
                      RELOQ_ECI_CALLBACK : RELOQ_ECI_RENDER;
         break;
     }
+    if (result == RELOQ_ECI_OK && drain_gain(&bridge))
+        result = bridge.callback_refused ? RELOQ_ECI_CALLBACK : RELOQ_ECI_CANCELLED;
 done:
     eci_error(e,result);
     busy_end(&e->busy);

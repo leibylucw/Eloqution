@@ -36,6 +36,10 @@ jobs:
           persist-credentials: false
       - name: Check the portable Swift wrapper and cancellation with the native core
         run: |
+          python3 tests/test_shared_version.py
+          gcc -O2 -std=c11 -Wall -Wextra -Werror -Iinclude tests/test_reloq_volume_gain.c \
+            src/reloq_volume_gain.c -lm -o "$RUNNER_TEMP/volume-gain"
+          "$RUNNER_TEMP/volume-gain"
           swiftc --version
           make -C eci -j4 libreloq_eci.so PROVIDER_LTO=-flto=4 > "$RUNNER_TEMP/core.log" 2>&1 || {
             tail -n 60 "$RUNNER_TEMP/core.log"
@@ -49,9 +53,9 @@ jobs:
     concurrency:
       group: apple-app-${{ github.ref }}
       cancel-in-progress: true
-    # Keep the separate native test on Apple silicon and build the universal apps on Intel.
-    runs-on: macos-15-intel
-    timeout-minutes: 60
+    # Apple silicon only: the apps have no Intel build.
+    runs-on: macos-15
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v7
         with:
@@ -142,7 +146,7 @@ jobs:
         working-directory: apple
         run: |
           set -o pipefail
-          xcodebuild -project ReLoq.xcodeproj -scheme ReLoq_macOS -configuration Release \
+          xcodebuild -project Eloqution.xcodeproj -scheme Eloqution_macOS -configuration Release \
             -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/dd-macos" \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
             build | tee "$RUNNER_TEMP/xcode-macos.log" | grep -E '(error|warning:|BUILD)' || true
@@ -151,7 +155,7 @@ jobs:
         working-directory: apple
         run: |
           set -o pipefail
-          xcodebuild -project ReLoq.xcodeproj -scheme ReLoq_iOS -configuration Release \
+          xcodebuild -project Eloqution.xcodeproj -scheme Eloqution_iOS -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd-ios" \
             CODE_SIGNING_ALLOWED=NO \
             build | tee "$RUNNER_TEMP/xcode-ios.log" | grep -E '(error|warning:|BUILD)' || true
@@ -160,46 +164,46 @@ jobs:
         working-directory: apple
         run: |
           set -o pipefail
-          xcodebuild -project ReLoq.xcodeproj -scheme ReLoq_iOS -configuration Debug \
+          xcodebuild -project Eloqution.xcodeproj -scheme Eloqution_iOS -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd-sim" \
             CODE_SIGNING_ALLOWED=NO \
             build | tee "$RUNNER_TEMP/xcode-sim.log" | grep -E '(error|BUILD)' || true
           grep -q 'BUILD SUCCEEDED' "$RUNNER_TEMP/xcode-sim.log"
       - name: Verify the app and voice extension architectures
         run: |
-          mac="$RUNNER_TEMP/dd-macos/Build/Products/Release/ReLoq C.app/Contents"
-          ios="$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/ReLoq C.app"
-          lipo "$mac/MacOS/ReLoq C" -verify_arch arm64 x86_64
-          lipo "$mac/PlugIns/ReLoqVoices.appex/Contents/MacOS/ReLoqVoices" -verify_arch arm64 x86_64
-          lipo "$ios/ReLoq C" -verify_arch arm64
-          lipo "$ios/PlugIns/ReLoqVoices.appex/ReLoqVoices" -verify_arch arm64
+          mac="$RUNNER_TEMP/dd-macos/Build/Products/Release/Eloqution.app/Contents"
+          ios="$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/Eloqution.app"
+          lipo "$mac/MacOS/Eloqution" -verify_arch arm64
+          lipo "$mac/PlugIns/EloqutionVoices.appex/Contents/MacOS/EloqutionVoices" -verify_arch arm64
+          lipo "$ios/Eloqution" -verify_arch arm64
+          lipo "$ios/PlugIns/EloqutionVoices.appex/EloqutionVoices" -verify_arch arm64
       - name: Verify the macOS signature and inspect extension discovery
         run: |
-          app="$RUNNER_TEMP/dd-macos/Build/Products/Release/ReLoq C.app"
+          app="$RUNNER_TEMP/dd-macos/Build/Products/Release/Eloqution.app"
           codesign --verify --deep --strict "$app"
-          pluginkit -a "$app/Contents/PlugIns/ReLoqVoices.appex" || true
-          pluginkit -m -v -A -i org.reloq.tts.apple.voices || true
+          pluginkit -a "$app/Contents/PlugIns/EloqutionVoices.appex" || true
+          pluginkit -m -v -A -i io.github.leibylucw.eloqution.voices || true
       - name: Package
         run: |
-          for root in "$RUNNER_TEMP/dd-macos/Build/Products/Release/ReLoq C.app/Contents/Resources" \
-            "$RUNNER_TEMP/dd-macos/Build/Products/Release/ReLoq C.app/Contents/PlugIns/ReLoqVoices.appex/Contents/Resources" \
-            "$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/ReLoq C.app" \
-            "$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/ReLoq C.app/PlugIns/ReLoqVoices.appex"; do
+          for root in "$RUNNER_TEMP/dd-macos/Build/Products/Release/Eloqution.app/Contents/Resources" \
+            "$RUNNER_TEMP/dd-macos/Build/Products/Release/Eloqution.app/Contents/PlugIns/EloqutionVoices.appex/Contents/Resources" \
+            "$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/Eloqution.app" \
+            "$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/Eloqution.app/PlugIns/EloqutionVoices.appex"; do
             diff -rq data/community "$root/community"
           done
           mkdir -p "$RUNNER_TEMP/dist/Payload"
-          ditto -c -k --keepParent "$RUNNER_TEMP/dd-macos/Build/Products/Release/ReLoq C.app" \
-            "$RUNNER_TEMP/dist/ReLoq-C-macOS.zip"
-          cp -R "$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/ReLoq C.app" "$RUNNER_TEMP/dist/Payload/"
-          (cd "$RUNNER_TEMP/dist" && zip -qry ReLoq-C-iOS-unsigned.ipa Payload && rm -rf Payload)
-          ipa="$RUNNER_TEMP/dist/ReLoq-C-iOS-unsigned.ipa"
+          ditto -c -k --keepParent "$RUNNER_TEMP/dd-macos/Build/Products/Release/Eloqution.app" \
+            "$RUNNER_TEMP/dist/Eloqution-macOS.zip"
+          cp -R "$RUNNER_TEMP/dd-ios/Build/Products/Release-iphoneos/Eloqution.app" "$RUNNER_TEMP/dist/Payload/"
+          (cd "$RUNNER_TEMP/dist" && zip -qry Eloqution-iOS-unsigned.ipa Payload && rm -rf Payload)
+          ipa="$RUNNER_TEMP/dist/Eloqution-iOS-unsigned.ipa"
           python3 tools/apple/voice_template.py "$ipa"
           "$RUNNER_TEMP/engine-smoke" --test-ipa "$ipa" "$RUNNER_TEMP/test-copy.ipa"
           python3 tools/apple/voice_template.py "$ipa" "$RUNNER_TEMP/test-copy.ipa"
-          cp -R apple/ReLoq.xcodeproj "$RUNNER_TEMP/dist/"
+          cp -R apple/Eloqution.xcodeproj "$RUNNER_TEMP/dist/"
       - uses: actions/upload-artifact@v7
         with:
-          name: reloq-apple-apps
+          name: eloqution-apple-apps
           path: ${{ runner.temp }}/dist
           if-no-files-found: error
           retention-days: 14

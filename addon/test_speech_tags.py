@@ -13,7 +13,7 @@ class CharacterModeCommand:
 sys.modules["speech"] = types.ModuleType("speech")
 sys.modules["speech.commands"] = types.SimpleNamespace(
     SynthCommand=SynthCommand, CharacterModeCommand=CharacterModeCommand)
-path = Path(__file__).parent / "synth/synthDrivers/reloqC/_speech_tags.py"
+path = Path(__file__).parent / "synth/synthDrivers/eloqution/_speech_tags.py"
 spec = importlib.util.spec_from_file_location("tag_transport", path)
 tags = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tags)

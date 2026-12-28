@@ -54,16 +54,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             import nvwave
             import speech
             import synthDriverHandler
-            import synthDrivers.reloqC as reloq
-            from globalPlugins.reloqCDictionaries import EloquenceSettingsPanel, EqualizerFiltersDialog
+            import synthDrivers.eloqution as reloq
+            from globalPlugins.eloqutionDictionaries import EloquenceSettingsPanel, EqualizerFiltersDialog
 
             nvwave.WavePlayer=lambda *a,**k: Player()
             reloq.SynthDriver._make_player=staticmethod(lambda sample_rate: Player())
             speech.cancelSpeech()
-            selected=synthDriverHandler.setSynth('reloqC')
+            selected=synthDriverHandler.setSynth('eloqution')
             check(selected, 'could not select ReLoq C')
             synth=synthDriverHandler.getSynth()
-            check(synth is not None and synth.name=='reloqC', 'the selected synth is not ReLoq C')
+            check(synth is not None and synth.name=='eloqution', 'the selected synth is not ReLoq C')
             # The panel's save also initiates an unrelated dictionary refresh;
             # isolate the settings lifecycle without changing saved entries.
             synth.configure_dictionaries=lambda sources, enabled, cb, repository: cb(None,{})
@@ -372,7 +372,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
             panel.onSave()
             wx.Yield()
-            check(not config.conf['reloqCUpdates']['automatic'], 'automatic update setting did not save')
+            check(not config.conf['eloqutionUpdates']['automatic'], 'automatic update setting did not save')
             stored=tuple(section.get(key) for key in ('_pitchHertz','_rateWpm','_eqEnabled'))
             check(stored==(151,50,True), f'saved values: {stored!r}; keys: {list(section)!r}')
             check(section.get('_eqFilter1Frequency')==777 and section.get('_eqFilter1Enabled') is True,

@@ -2,4 +2,4 @@
 // Your Apple Developer team ID, shown in Xcode's Signing settings.
 DEVELOPMENT_TEAM = ABCDE12345
 // A bundle identifier prefix you own. The extension appends ".voices".
-RELOQ_BUNDLE_ID = com.example.reloq
+RELOQ_BUNDLE_ID = com.example.eloqution

@@ -38,7 +38,7 @@ class SayAllPauseBoundaryTests(unittest.TestCase):
         cls.sayall = sayall
         with mock.patch.dict(sys.modules, cls.modules):
             spec = importlib.util.spec_from_file_location('pause_speech_tags',
-                Path(__file__).parent / 'synth/synthDrivers/reloqC/_speech_tags.py')
+                Path(__file__).parent / 'synth/synthDrivers/eloqution/_speech_tags.py')
             cls.tags = importlib.util.module_from_spec(spec); spec.loader.exec_module(cls.tags)
 
     def check(self, text, end, *, pending=(), running=True, callback=True):

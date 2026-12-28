@@ -42,12 +42,11 @@ struct VoiceSettingsView: View {
             } header: {
                 Text("Speed")
             } footer: {
-                Text("When speed follows VoiceOver and apps, their normal rate is native speed 55 and twice "
-                     + "the rate is about twice as fast. Rate boost multiplies the requested rate by 1.6. "
-                     + "Universal speech rate puts VoiceOver's percentage on ReLoq's own 0–100 scale, so the same "
-                     + "rate sounds the same on every platform that supports it, NVDA included. Rate boost then "
+                Text("Universal speech rate puts VoiceOver's percentage on Eloqution's own 0–100 scale, so the same "
+                     + "rate sounds the same on every platform that supports it, NVDA included. Rate boost "
                      + "selects a faster range; set it the same way everywhere. Apps at their normal rate speak "
-                     + "at 50, about twice as fast as before. "
+                     + "at 50. With universal speech rate off, the normal rate is ECI speed 55, about half as "
+                     + "fast, and rate boost multiplies the requested rate by 1.6. "
                      + "Words per minute are approximate and depend on the language, word lengths and pauses.")
             }
 
@@ -58,7 +57,7 @@ struct VoiceSettingsView: View {
                     Text("Off").tag(0)
                     ForEach([3, 6, 9, 12], id: \.self) { Text("+\($0) dB").tag($0) }
                 }
-                NumberSetting(title: "Pitch decline", value: $store.settings.pitchDeclination, range: 0...100)
+                NumberSetting(title: "Pitch decline (%)", value: $store.settings.pitchDeclination, range: 0...100)
             }
 
             Section {
@@ -98,7 +97,7 @@ struct VoiceSettingsView: View {
             } header: {
                 Text("Voices")
             } footer: {
-                Text("Each ReLoq voice, such as ReLoq \(preset.name), uses its own values in every language.")
+                Text("Each Eloqution voice, such as Eloqution \(preset.name), uses its own values in every language.")
             }
         }
         .navigationTitle("Voice settings")
