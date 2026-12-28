@@ -46,20 +46,15 @@ static size_t unescape(char *out, const unsigned char *in, size_t length)
     return written;
 }
 
-int reloq_nvda_parse(const unsigned char *data, size_t length,
-                     reloq_nvda_entry_fn callback, void *context, size_t *count)
+static int parse(const unsigned char *data, size_t length, reloq_nvda_entry_fn callback,
+                 reloq_nvda_line_fn invalid, void *context, size_t *count)
 {
-    if (count) *count = 0;
-    /* Do not deliver any entries from a malformed or mixed-format file. */
-    if (callback) {
-        int checked = reloq_nvda_parse(data, length, NULL, NULL, NULL);
-        if (checked != RELOQ_NVDA_VALID) return checked;
-    }
     if ((!data && length) || length > MAX_DICTIONARY_BYTES || !valid_utf8(data, length))
         return RELOQ_NVDA_INVALID;
     size_t offset = length >= 3 && !memcmp(data, "\xef\xbb\xbf", 3) ? 3 : 0;
-    size_t entries = 0;
+    size_t entries = 0, line = 0;
     while (offset < length) {
+        ++line;
         size_t end = offset;
         while (end < length && data[end] != '\r' && data[end] != '\n') ++end;
         size_t line_length = end - offset;
@@ -73,8 +68,11 @@ int reloq_nvda_parse(const unsigned char *data, size_t length,
             }
             if (tab_count != 3 || tabs[1] + 2 != tabs[2] ||
                 (data[tabs[1] + 1] != '0' && data[tabs[1] + 1] != '1') ||
-                tabs[2] + 2 != end || data[tabs[2] + 1] < '0' || data[tabs[2] + 1] > '6')
-                return RELOQ_NVDA_INVALID;
+                tabs[2] + 2 != end || data[tabs[2] + 1] < '0' || data[tabs[2] + 1] > '6') {
+                if (!invalid) return RELOQ_NVDA_INVALID;
+                invalid(context, line);
+                goto next;
+            }
             if (callback) {
                 size_t pattern_length = tabs[0] - offset;
                 size_t replacement_length = tabs[1] - tabs[0] - 1;
@@ -91,14 +89,40 @@ int reloq_nvda_parse(const unsigned char *data, size_t length,
                 };
                 int accepted = callback(context, &entry);
                 free(strings);
-                if (!accepted) return RELOQ_NVDA_CALLBACK;
+                if (!accepted) {
+                    if (!invalid) return RELOQ_NVDA_CALLBACK;
+                    invalid(context, line);
+                    goto next;
+                }
             }
             ++entries;
         }
+next:
         offset = end;
         if (offset < length && data[offset] == '\r') ++offset;
         if (offset < length && data[offset] == '\n') ++offset;
     }
     if (count) *count = entries;
     return RELOQ_NVDA_VALID;
+}
+
+int reloq_nvda_parse(const unsigned char *data, size_t length,
+                     reloq_nvda_entry_fn callback, void *context, size_t *count)
+{
+    if (count) *count = 0;
+    /* Do not deliver any entries from a malformed or mixed-format file. */
+    if (callback) {
+        int checked = parse(data, length, NULL, NULL, NULL, NULL);
+        if (checked != RELOQ_NVDA_VALID) return checked;
+    }
+    return parse(data, length, callback, NULL, context, count);
+}
+
+int reloq_nvda_parse_usable(const unsigned char *data, size_t length,
+                            reloq_nvda_entry_fn callback, reloq_nvda_line_fn invalid,
+                            void *context, size_t *count)
+{
+    if (count) *count = 0;
+    if (!invalid) return RELOQ_NVDA_INVALID;
+    return parse(data, length, callback, invalid, context, count);
 }

@@ -342,14 +342,20 @@ ECIAPI int ECICALL eciLoadLexicon(ECIHand handle, const char *utf8_path);
 ECIAPI int ECICALL eciSetDictionaryPath(ECIHand handle,const char *utf8_directory);
 /* Text replacements in the format of NVDA speech dictionaries, for instance
  * default.dic. They change the text before word segmentation and before the
- * native volumes above. The complete file is passed as UTF-8 and copied; a
- * file with an invalid entry is refused. Dictionaries apply in the order they
+ * native volumes above. The complete file is passed as UTF-8 and copied. As in
+ * NVDA, unusable lines are skipped; a file with no usable line is refused, and
+ * so is one which is not UTF-8. Dictionaries apply in the order they
  * were added, for one language or, with 0, for all. Inline tags, spelled text
  * and text protected with eciAddTextUtf8 mode bit 1 are not changed. A host
  * whose screen reader already applied a dictionary must not add it again.
  * Call between utterances. 1 success, 0 failure. */
 ECIAPI int ECICALL eciAddTextDictionary(ECIHand handle,int language,const void *utf8,size_t bytes);
 ECIAPI int ECICALL eciClearTextDictionaries(ECIHand handle);
+/* Examine such a file without a handle, for example when a user adds it.
+ * Returns the number of usable entries, or -1 if it is not UTF-8 or exceeds
+ * 8 MiB. lines receives the first room 1-based numbers of the unusable lines,
+ * and invalid their total. Native volumes have no usable entries. */
+ECIAPI int ECICALL eciCheckTextDictionary(const void *utf8,size_t bytes,int *lines,int room,int *invalid);
 
 /* Private C-only test interface, intentionally not exported from eci.dll.
  * controls contains frame_count consecutive 62-float Klatt control frames.

@@ -90,13 +90,33 @@ def main():
     assert (replaced.engine._phonemes_for_probe("Open Gmail now.") ==
             plain.engine._phonemes_for_probe("Open g mail now."))
 
-    # A file with an unusable entry is refused and changes nothing.
-    for bad in (b"gmail\tbad\t0\t0\n(\tx\t0\t1\n", b"only two\tfields\n", b"a\tb\t0\t9\n", b"\xff\tb\t0\t0\n"):
+    # A file without a usable entry is refused and changes nothing.
+    for bad in (b"(\tx\t0\t1\n", b"only two\tfields\n", b"a\tb\t0\t9\n", b"\xff\tb\t0\t0\n"):
         assert replaced.add(bad) == 0, bad
     assert replaced.add(ENTRIES, 0x7f0000) == 0
     same("Open Gmail now.", "Open g mail now.")
     replaced.clear()
     same("Open Gmail now.", "Open Gmail now.")
+
+    # Like NVDA, unusable lines are skipped; a host can ask for their numbers.
+    check = replaced.engine._dll.eciCheckTextDictionary
+    check.argtypes = (ctypes.c_char_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_int),
+                      ctypes.c_int, ctypes.POINTER(ctypes.c_int))
+
+    def examine(data, room=8):
+        lines, invalid = (ctypes.c_int * max(room, 1))(), ctypes.c_int()
+        usable = check(data, len(data), lines, room, invalid)
+        return usable, invalid.value, list(lines[:min(room, invalid.value)])
+
+    mixed = (b"# comment\r\n\r\ncat\tdog\t0\t2\r\nbad\r\n(\tx\t0\t1\r\na\tb\t0\t9\r\n"
+             b"cow\thorse\t0\t2\nlast\tone\t2\t0")
+    assert examine(mixed) == (2, 4, [4, 5, 6, 8]) and examine(mixed, 2) == (2, 4, [4, 5])
+    assert examine(mixed, 0) == (2, 4, [])
+    assert examine(ENTRIES) == (8, 0, []) and examine(b"") == (0, 0, [])
+    assert examine(b"word\t`[.1tEst]\n") == (0, 1, [1]) and examine(b"gr\xfcn\tx\t0\t0\n")[0] == -1
+    assert replaced.add(mixed) == 1
+    same("A cat and a cow.", "A dog and a horse.")
+    replaced.clear()
 
     # One language, several files, and an empty file.
     assert replaced.add(b"word\tnombre\t0\t2\n", SPANISH) == 1

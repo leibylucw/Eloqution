@@ -5,7 +5,7 @@ import CryptoKit
 enum DictionaryFailure: String, LocalizedError {
     case storage = "The shared App Group is unavailable. Check the signing and App Group settings."
     case busy = "Another dictionary change is in progress."
-    case invalid = "Invalid ECI dictionary. Use tab-separated entries in the language's native encoding."
+    case invalid = "This is not a usable NVDA or Eloquence dictionary."
     case size = "A dictionary exceeds the 8 MiB limit."
     case remote = "Cannot retrieve the complete dictionary set from GitHub."
     case verification = "The downloaded files do not match the requested Git revision."
@@ -204,10 +204,38 @@ actor DictionaryStore {
         catch CocoaError.fileReadNoSuchFile { return DictionarySnapshot() }
     }
 
+    /// Reads a file the user chose and recognizes its format. NVDA
+    /// dictionaries have four fields per line, Eloquence dictionaries two.
+    func recognize(_ url: URL, language: Int32) throws -> (file: DictionaryFile, contents: Data) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let data = try DictionaryRelease.read(url)
+        let name = url.lastPathComponent
+        let room: Int32 = 20
+        var lines = [Int32](repeating: 0, count: Int(room))
+        var invalid: Int32 = 0
+        let usable = data.withUnsafeBytes {
+            eciCheckTextDictionary($0.baseAddress, $0.count, &lines, room, &invalid)
+        }
+        if usable > 0 && usable >= invalid {
+            return (DictionaryFile(name: name, format: .nvda, entries: Int(usable), skipped: Int(invalid),
+                                   skippedLines: lines.prefix(Int(invalid)).map { Int($0) }), data)
+        }
+        var file = DictionarySnapshot.standardFile(name) ??
+            DictionaryFile(name: name, format: .eloquence, dialect: language)
+        file.id = UUID().uuidString
+        var volume = DictionaryVolume(), context = Set<String>()
+        try volume.add(data, name: file.volume ?? "", personal: true, context: &context)
+        file.entries = volume.entries.count
+        return (file, data)
+    }
+
     /// Build and validate an unpublished generation. The app is the only
     /// writer. Readers may still be opening the previous generation.
+    /// `files` is the complete new list of personal dictionaries; `contents`
+    /// holds the data of added and replaced ones by their identifier.
     func apply(source requested: Source? = nil, update: Bool = false,
-               personalName: String? = nil, file: URL? = nil,
+               files: [DictionaryFile]? = nil, contents: [String: Data] = [:],
                get: DictionaryRelease.Fetch = DictionaryRelease.download) async throws -> DictionarySnapshot {
         guard let root else { throw DictionaryFailure.storage }
         guard !busy else { throw DictionaryFailure.busy }
@@ -225,28 +253,21 @@ actor DictionaryStore {
 
         // Retain both verified downloads and the original personal files,
         // so switching sources and disabling updates work offline too.
-        for item in ["community", "alternative", "personal"] {
+        for item in ["community", "alternative"] {
             let from = old.appendingPathComponent(item)
             if fm.fileExists(atPath: from.path) {
                 try fm.copyItem(at: from, to: folder.appendingPathComponent(item))
             }
         }
-        let personal = folder.appendingPathComponent("personal")
-        state.personal = previous.personal
-        if let name = personalName {
-            guard DictionarySnapshot.names.contains(name) else { throw DictionaryFailure.invalid }
-            let target = personal.appendingPathComponent(name)
-            if let file {
-                let scoped = file.startAccessingSecurityScopedResource()
-                defer { if scoped { file.stopAccessingSecurityScopedResource() } }
-                let bytes = try DictionaryRelease.read(file)
-                try fm.createDirectory(at: personal, withIntermediateDirectories: true)
-                try bytes.write(to: target, options: .atomic)
-                if !state.personal.contains(name) { state.personal.append(name) }
-                state.personal.sort()
+        state.files = files ?? previous.files
+        guard state.files.allSatisfy(\.isValid),
+              Set(state.files.map(\.id)).count == state.files.count else { throw DictionaryFailure.invalid }
+        try fm.createDirectory(at: folder.appendingPathComponent("personal"), withIntermediateDirectories: true)
+        for file in state.files {
+            if let data = contents[file.id] {
+                try data.write(to: state.stored(file, root))
             } else {
-                try fm.removeItem(at: target)
-                state.personal.removeAll { $0 == name }
+                try fm.copyItem(at: previous.stored(file, root), to: state.stored(file, root))
             }
         }
 
@@ -265,10 +286,11 @@ actor DictionaryStore {
             (state.revision, base) = try DictionaryRelease.load(state.source, at: source)
         }
         var context = Set<String>()
-        state.volumes = Set(base.keys).union(state.personal).sorted()
+        state.volumes = Set(base.keys).union(state.files.compactMap(\.volume)).sorted()
         for name in state.volumes {
             let bytes: Data
-            if !state.personal.contains(name), state.source == .community, let original = base[name] {
+            let personal = state.files.filter { $0.volume == name }
+            if personal.isEmpty, state.source == .community, let original = base[name] {
                 bytes = original
             } else {
                 var volume = DictionaryVolume()
@@ -276,8 +298,9 @@ actor DictionaryStore {
                     let data = state.source == .alternative ? DictionaryVolume.alternative(original) : original
                     try volume.add(data, name: name, personal: false, context: &context)
                 }
-                if state.personal.contains(name) {
-                    let input = try DictionaryRelease.read(personal.appendingPathComponent(name))
+                // A later file wins, as in the NVDA add-on.
+                for file in personal {
+                    let input = try DictionaryRelease.read(state.stored(file, root))
                     try volume.add(input, name: name, personal: true, context: &context)
                 }
                 bytes = try volume.data()

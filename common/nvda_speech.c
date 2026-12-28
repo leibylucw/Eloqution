@@ -156,6 +156,25 @@ int reloq_nvda_speech_add(struct reloq_nvda_speech *d,const unsigned char *data,
     if(reloq_nvda_parse(data,length,compile_one,d,NULL)==RELOQ_NVDA_VALID)return 1;
     while(d->count>old){struct entry *e=&d->entries[--d->count];pcre2_code_free(e->pattern);free(e->replacement);}return 0;
 }
+struct usable {struct reloq_nvda_speech *dictionary;int *lines,room,invalid;};
+static int compile_usable(void *context,const struct reloq_nvda_entry *e)
+{return compile_one(((struct usable *)context)->dictionary,e);}
+static void skip_line(void *context,size_t line)
+{
+    struct usable *u=context;
+    if(u->invalid<u->room)u->lines[u->invalid]=(int)line;
+    ++u->invalid;
+}
+int reloq_nvda_speech_add_usable(struct reloq_nvda_speech *d,const unsigned char *data,size_t length,
+    int *lines,int room,int *invalid)
+{
+    if(invalid)*invalid=0;
+    if(!d||room<0||(room&&!lines))return -1;
+    struct usable u={d,lines,room,0};size_t count=0;
+    int result=reloq_nvda_parse_usable(data,length,compile_usable,skip_line,&u,&count);
+    if(invalid)*invalid=u.invalid;
+    return result==RELOQ_NVDA_VALID?(int)count:-1;
+}
 static int replace_one(const struct entry *e,const char *text,size_t length,
     struct buffer *out,size_t *map,int *matched)
 {

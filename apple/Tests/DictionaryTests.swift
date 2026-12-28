@@ -27,7 +27,10 @@ struct DictionaryTests {
         precondition(enabled.volumes.count == 6 && enabled.revision.count == 40)
         let file = root.appendingPathComponent("mine.dic")
         try Data("Zorvex\t`[.1tEst]\nMA\t`[.1tEst]\n".utf8).write(to: file)
-        let imported = try await store.apply(personalName: "ENUmain.dic", file: file)
+        // Without a standard name, the file gets the requested language and Main.
+        let mine = try await store.recognize(file, language: 0x10000)
+        precondition(mine.file.format == .eloquence && mine.file.volume == "ENUmain.dic" && mine.file.entries == 2)
+        let imported = try await store.apply(files: [mine.file], contents: [mine.file.id: mine.contents])
         let context = try String(contentsOf: imported.directory(root).appendingPathComponent(".reloq-context-origin"),
                                  encoding: .utf8)
         precondition(context.contains("C=1\nP=ENU:MA\n"))
@@ -35,7 +38,7 @@ struct DictionaryTests {
         precondition(personal != original)
         try Data("no tab".utf8).write(to: file)
         do {
-            _ = try await store.apply(personalName: "ENUmain.dic", file: file)
+            _ = try await store.recognize(file, language: 0x10000)
             fatalError("invalid import accepted")
         } catch DictionaryFailure.invalid {}
         let afterError = try await store.current()
@@ -71,10 +74,64 @@ struct DictionaryTests {
         precondition(unchanged == updated && pcm("Zorvex") == personal)
         _ = try await store.apply(source: .off)
         precondition(pcm("Zorvex") == personal)
-        let removed = try await store.apply(personalName: "ENUmain.dic")
+        let removed = try await store.apply(files: [])
         precondition(removed.volumes.isEmpty && pcm("Zorvex") == original)
+
+        // Several Eloquence files for one volume: the last one wins.
+        func add(_ name: String, _ text: String, _ list: [DictionaryFile]) async throws -> DictionarySnapshot {
+            let url = root.appendingPathComponent(name)
+            try Data(text.utf8).write(to: url)
+            let new = try await store.recognize(url, language: 0x10000)
+            return try await store.apply(files: list + [new.file], contents: [new.file.id: new.contents])
+        }
+        var several = try await add("ENUmain-places.dic", "Zorvex\t`[.1tEst]\n", [])
+        several = try await add("enumain-people.dic", "Zorvex\t`[.1fUn]\n", several.files)
+        precondition(several.files.map(\.volume) == ["ENUmain.dic", "ENUmain.dic"])
+        let last = pcm("Zorvex")
+        precondition(last != personal && last != original)
+        several = try await store.apply(files: several.files.reversed())
+        precondition(pcm("Zorvex") == personal)
+
+        // NVDA dictionaries: recognized, scoped to a language, used in order.
+        let hello = pcm("hello"), goodbye = pcm("goodbye")
+        var nvda = try await add("default.dic", "Zorvex\thello\t0\t2\nbad line\n", [])
+        precondition(nvda.files[0].format == .nvda && nvda.files[0].dialect == 0 && nvda.volumes.isEmpty)
+        precondition(nvda.files[0].entries == 1 && nvda.files[0].skippedLines == [2])
+        precondition(pcm("Zorvex") == hello && hello != original)
+        nvda = try await add("more.dic", "hello\tgoodbye\t0\t2\n", nvda.files)
+        precondition(pcm("Zorvex") == goodbye)
+        nvda = try await store.apply(files: nvda.files.reversed())
+        precondition(pcm("Zorvex") == hello)
+        var german = nvda.files
+        for index in german.indices { german[index].dialect = 0x40000 }
+        _ = try await store.apply(files: german)
+        precondition(pcm("Zorvex") == original)
+        let reread = try await store.current()
+        precondition(reread.files == german)
+
         let cached = try await store.apply(source: .community)
         precondition(cached.revision == sha)
+
+        // The list written before several files were supported.
+        let legacy = Data("""
+            {"id":"\(UUID().uuidString)","source":"off","revision":"",
+             "personal":["ENUmain.dic"],"volumes":["ENUmain.dic"]}
+            """.utf8)
+        let old = try JSONDecoder().decode(DictionarySnapshot.self, from: legacy)
+        precondition(old.files.map(\.id) == ["ENUmain.dic"] && old.files[0].volume == "ENUmain.dic")
+        try fm.createDirectory(at: old.directory(root).appendingPathComponent("personal"),
+                               withIntermediateDirectories: true)
+        for name in ["ENUmain.dic", "personal/ENUmain.dic"] {
+            try Data("Zorvex\t`[.1tEst]\n".utf8).write(to: old.directory(root).appendingPathComponent(name))
+        }
+        try legacy.write(to: root.appendingPathComponent("current.json"))
+        precondition(pcm("Zorvex") == personal)
+        let migrated = try await store.apply(update: false)
+        precondition(migrated.files == old.files && pcm("Zorvex") == personal)
+
+        let restored = try await store.apply(files: [mine.file], contents: [mine.file.id: mine.contents])
+        precondition(restored.files == [mine.file])
+
         let alternative = Data("Zorvex\t`[.1tEst]\n".utf8)
         let hash = Insecure.SHA1.hash(data: Data("blob \(alternative.count)\0".utf8) + alternative)
             .map { String(format: "%02x", $0) }.joined()
@@ -100,6 +157,6 @@ struct DictionaryTests {
         precondition(offline == switched)
         let converted = DictionaryVolume.alternative(Data("café\tcoffee\n".utf8))
         precondition(converted.contains(0xe9))
-        print("Offline bundle, live ECI reload, user priority, update, rollback, encoding and disable passed")
+        print("Offline bundle, live ECI reload, user priority, several files, NVDA files, migration, update, rollback, encoding and disable passed")
     }
 }

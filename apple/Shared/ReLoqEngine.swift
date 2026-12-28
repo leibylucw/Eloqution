@@ -72,10 +72,12 @@ final class ReLoqEngine {
         for handle in handles.values { _ = eciDelete(handle) }
         handles.removeAll()
         applied.removeAll()
+        withVolumes.removeAll()
         sampleRate = rate
     }
     private let dictionaryRoot: URL?
     private var applied: [Int32: UUID] = [:]
+    private var withVolumes: Set<Int32> = []
     private var handles: [Int32: UnsafeMutableRawPointer] = [:]
     private let buffer: UnsafeMutablePointer<Int16>
     private let stateLock = NSLock()
@@ -200,19 +202,30 @@ final class ReLoqEngine {
     // native load keeps the previous worker and will be retried next time.
     private func refreshDictionaries(_ handle: UnsafeMutableRawPointer, _ dialect: Int32) {
         guard let root = dictionaryRoot, let prefix = DictionarySnapshot.prefixes[dialect],
-              let snapshot = try? DictionarySnapshot.read(root) else { return }
-        let needed = snapshot.volumes.filter { $0.hasPrefix(prefix) }
-        if needed.isEmpty {
-            if applied[dialect] != nil && eciSetDictionaryPath(handle, nil) != 0 {
-                applied[dialect] = nil
-            }
-        } else if applied[dialect] != snapshot.id {
-            let folder = snapshot.directory(root)
-            guard needed.allSatisfy({ FileManager.default.isReadableFile(atPath: folder.appendingPathComponent($0).path) }) else { return }
-            if folder.path.withCString({ eciSetDictionaryPath(handle, $0) }) != 0 {
-                applied[dialect] = snapshot.id
-            }
+              let snapshot = try? DictionarySnapshot.read(root),
+              applied[dialect] != snapshot.id else { return }
+        // Read everything before changing the engine.
+        var replacements: [(Int32, Data)] = []
+        for file in snapshot.files where file.format == .nvda && (file.dialect == 0 || file.dialect == dialect) {
+            guard let data = try? Data(contentsOf: snapshot.stored(file, root)) else { return }
+            replacements.append((file.dialect, data))
         }
+        let folder = snapshot.directory(root)
+        let volumes = snapshot.volumes.filter { $0.hasPrefix(prefix) }
+        guard volumes.allSatisfy({ FileManager.default.isReadableFile(atPath: folder.appendingPathComponent($0).path) }) else { return }
+        if !volumes.isEmpty {
+            guard folder.path.withCString({ eciSetDictionaryPath(handle, $0) }) != 0 else { return }
+            withVolumes.insert(dialect)
+        } else if withVolumes.contains(dialect) {
+            guard eciSetDictionaryPath(handle, nil) != 0 else { return }
+            withVolumes.remove(dialect)
+        }
+        // NVDA dictionaries replace text before the native volumes are used.
+        _ = eciClearTextDictionaries(handle)
+        for (scope, data) in replacements {
+            _ = data.withUnsafeBytes { eciAddTextDictionary(handle, scope, $0.baseAddress, $0.count) }
+        }
+        applied[dialect] = snapshot.id
     }
 
     private func configure(_ handle: UnsafeMutableRawPointer, language: ReLoqLanguage,

@@ -100,13 +100,25 @@ the previous set. The system voice reads only local files.
   Its license accompanies the bundled files.
 * Alternative comes from [Mohamed00/AltIBMTTSDictionaries](https://github.com/Mohamed00/AltIBMTTSDictionaries).
 
-To add a personal ECI dictionary, select the language and Main, Root or
-Abbreviations, then choose a native .dic file with tab-separated words and
-pronunciations, up to 8 MiB. The app copies one file per language and type.
-Import again to replace that copy. Personal entries take precedence in
-the same volume and remain active with shared dictionaries off.
-Changes apply on the next utterance. Dictionary files are separate from
-the JSON settings backup. NVDA regular expression dictionaries are unsupported.
+Choose **Add dictionary files** to add your own, one or several at a time,
+up to 8 MiB each. The app recognizes two formats:
+
+* **NVDA dictionaries**, such as `default.dic`, replace text before it is
+  pronounced. Every entry type is supported. They apply to all languages
+  unless you choose one, and run in the order of the list. Lines that can't
+  be used are skipped, and the app shows their numbers. Some regular
+  expressions written for Python may not work.
+* **Eloquence dictionaries** contain tab-separated words and pronunciations.
+  A name such as `ENUmain.dic` or `ENUmain-places.dic` sets the language and
+  type. Otherwise the file starts as Main for the device's language. If
+  several files contain the same word, the lowest one in the list wins.
+
+Open a file to change its language or type, move it or remove it. With
+VoiceOver, **Move up**, **Move down** and **Remove** are also actions on each
+file in the list. Adding a file with the same name offers to replace it.
+Your own dictionaries take precedence over the shared ones and remain active
+with those off. Changes apply on the next utterance. Dictionary files are
+separate from the JSON settings backup.
 
 ## Build
 

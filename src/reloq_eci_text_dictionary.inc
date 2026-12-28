@@ -112,6 +112,13 @@ static int original_offset(const size_t *map,size_t length,int offset)
     return diagnostic_offset(at,length);
 }
 
+int ECICALL eciCheckTextDictionary(const void *utf8,size_t bytes,int *lines,int room,int *invalid)
+{
+    struct reloq_nvda_speech *entries=reloq_nvda_speech_new();
+    int usable=reloq_nvda_speech_add_usable(entries,utf8,bytes,lines,room,invalid);
+    reloq_nvda_speech_free(entries);return usable;
+}
+
 int ECICALL eciAddTextDictionary(ECIHand handle,int language,const void *utf8,size_t bytes)
 {
     struct reloq_eci_engine *e=handle;
@@ -123,7 +130,8 @@ int ECICALL eciAddTextDictionary(ECIHand handle,int language,const void *utf8,si
     struct eci_text_dictionary *d=calloc(1,sizeof *d);
     if(d)d->entries=reloq_nvda_speech_new();
     if(!d||!d->entries){free(d);eci_error(e,RELOQ_ECI_MEMORY);return 0;}
-    if(!reloq_nvda_speech_add(d->entries,utf8,bytes)) {
+    int invalid=0,usable=reloq_nvda_speech_add_usable(d->entries,utf8,bytes,NULL,0,&invalid);
+    if(usable<0||(!usable&&invalid)) {
         reloq_nvda_speech_free(d->entries);free(d);eci_error(e,RELOQ_ECI_INVALID);return 0;
     }
     d->language=language;

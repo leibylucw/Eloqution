@@ -1,6 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
+/// One dictionary file the user added. The list order is the order of use.
+struct DictionaryFile: Codable, Equatable, Identifiable {
+    enum Format: String, Codable {
+        case nvda, eloquence
+    }
+    /// Also the name of the stored copy: a UUID, or the volume name of a file
+    /// imported before several files were supported.
+    var id = UUID().uuidString
+    var name: String
+    var format: Format
+    /// The language, or 0 for all languages with an NVDA dictionary.
+    var dialect: Int32 = 0
+    /// Main, root or abbreviations; Eloquence dictionaries only.
+    var type = "main"
+    var entries: Int?
+    /// Unusable lines of an NVDA dictionary: how many, and the first of them.
+    var skipped = 0
+    var skippedLines: [Int] = []
+
+    var volume: String? {
+        guard format == .eloquence, let prefix = DictionarySnapshot.prefixes[dialect] else { return nil }
+        return prefix + type + ".dic"
+    }
+    var isValid: Bool {
+        (UUID(uuidString: id) != nil || DictionarySnapshot.names.contains(id)) &&
+            (format == .eloquence ? DictionarySnapshot.names.contains(volume ?? "")
+                                  : dialect == 0 || DictionarySnapshot.prefixes[dialect] != nil)
+    }
+}
+
 /// Only this small pointer changes while the extension is reading. All volume
 /// paths are derived locally, never from downloaded or imported filenames.
 struct DictionarySnapshot: Codable, Equatable {
@@ -10,8 +40,47 @@ struct DictionarySnapshot: Codable, Equatable {
     var id = UUID()
     var source: Source = .off
     var revision = ""
-    var personal: [String] = []
+    var files: [DictionaryFile] = []
+    /// Merged native volumes in this generation.
     var volumes: [String] = []
+
+    private enum CodingKeys: String, CodingKey {
+        case id, source, revision, files, volumes
+    }
+    private enum LegacyKeys: String, CodingKey {
+        case personal
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        source = try values.decode(Source.self, forKey: .source)
+        revision = try values.decode(String.self, forKey: .revision)
+        volumes = try values.decode([String].self, forKey: .volumes)
+        if let list = try values.decodeIfPresent([DictionaryFile].self, forKey: .files) {
+            files = list
+        } else {
+            // One Eloquence file per language and type, stored by volume name.
+            let old = try decoder.container(keyedBy: LegacyKeys.self)
+            files = try (old.decodeIfPresent([String].self, forKey: .personal) ?? [])
+                .compactMap(Self.standardFile)
+        }
+    }
+
+    /// Recognizes the standard Eloquence names, such as ENUmain.dic. Text may
+    /// follow the type, as in ENUmain-places.dic.
+    static func standardFile(_ name: String) -> DictionaryFile? {
+        let lowercased = name.lowercased()
+        for (dialect, prefix) in prefixes {
+            for type in suffixes where lowercased.hasPrefix((prefix + type).lowercased()) {
+                return DictionaryFile(id: names.contains(name) ? name : UUID().uuidString, name: name,
+                                      format: .eloquence, dialect: dialect, type: type)
+            }
+        }
+        return nil
+    }
 
     static let prefixes: [Int32: String] = [
         0x10000: "ENU", 0x10001: "ENG", 0x20000: "ESP", 0x20001: "ESM",
@@ -37,8 +106,9 @@ struct DictionarySnapshot: Codable, Equatable {
     static func read(_ root: URL) throws -> Self {
         let data = try Data(contentsOf: root.appendingPathComponent("current.json"))
         let value = try JSONDecoder().decode(Self.self, from: data)
-        guard Set(value.volumes).isSubset(of: names),
-              Set(value.personal).isSubset(of: Set(value.volumes)) else {
+        guard Set(value.volumes).isSubset(of: names), value.files.allSatisfy(\.isValid),
+              Set(value.files.map(\.id)).count == value.files.count,
+              Set(value.files.compactMap(\.volume)).isSubset(of: Set(value.volumes)) else {
             throw CocoaError(.fileReadCorruptFile)
         }
         return value
@@ -46,5 +116,9 @@ struct DictionarySnapshot: Codable, Equatable {
 
     func directory(_ root: URL) -> URL {
         root.appendingPathComponent(id.uuidString, isDirectory: true)
+    }
+
+    func stored(_ file: DictionaryFile, _ root: URL) -> URL {
+        directory(root).appendingPathComponent("personal", isDirectory: true).appendingPathComponent(file.id)
     }
 }

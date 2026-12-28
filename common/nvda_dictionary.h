@@ -25,5 +25,11 @@ enum reloq_nvda_parse_result {
  * dictionary must also validate every pattern using its regexp engine. */
 int reloq_nvda_parse(const unsigned char *data, size_t length,
                      reloq_nvda_entry_fn callback, void *context, size_t *count);
+/* Like NVDA, skip unusable lines and keep the others. A line is also unusable
+ * if the callback refuses its entry. "invalid" receives 1-based line numbers. */
+typedef void (*reloq_nvda_line_fn)(void *context, size_t line);
+int reloq_nvda_parse_usable(const unsigned char *data, size_t length,
+                            reloq_nvda_entry_fn callback, reloq_nvda_line_fn invalid,
+                            void *context, size_t *count);
 
 #endif
