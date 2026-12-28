@@ -2,16 +2,39 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// A chosen file, with what the app still has to ask about it.
+struct DictionaryAddition: Identifiable {
+    var file: DictionaryFile
+    let contents: Data
+    /// The list already has a file of this name and format.
+    let listed: Bool
+    var replaces: Bool
+    /// An Eloquence file whose name does not say its language and type.
+    let unnamed: Bool
+    var id: String { file.id }
+
+    init(file: DictionaryFile, contents: Data, listed: Bool) {
+        self.file = file
+        self.contents = contents
+        self.listed = listed
+        replaces = listed
+        unnamed = file.format == .eloquence && DictionarySnapshot.standardFile(file.name) == nil
+    }
+}
+
+struct DictionaryQuestions: Identifiable {
+    let id = UUID()
+    let additions: [DictionaryAddition]
+}
+
 /// The dictionary list, shared by the main screen and each file's own screen.
 @MainActor
 final class DictionaryModel: ObservableObject {
-    typealias Addition = (file: DictionaryFile, contents: Data)
-
     @Published private(set) var active = DictionarySnapshot()
     @Published private(set) var busy = false
     @Published private(set) var status = ""
-    /// Files waiting for the choice between replacing and keeping both.
-    @Published var waiting: [Addition] = []
+    /// Set while the app asks about added files.
+    @Published var questions: DictionaryQuestions?
     private var rejected: [String] = []
 
     func report(_ message: String) {
@@ -54,24 +77,30 @@ final class DictionaryModel: ObservableObject {
         busy = true
         status = "Reading files…"
         Task {
-            var additions: [Addition] = []
+            var additions: [DictionaryAddition] = []
             rejected = []
             for url in urls {
                 do {
-                    additions.append(try await DictionaryStore.shared.recognize(
-                        url, language: ReLoqCatalog.defaultLanguage.dialect))
+                    let (file, contents) = try await DictionaryStore.shared.recognize(
+                        url, language: ReLoqCatalog.defaultLanguage.dialect)
+                    additions.append(DictionaryAddition(file: file, contents: contents,
+                                                        listed: existing(file) != nil))
                 } catch {
                     rejected.append(url.lastPathComponent + " was not added. " + error.localizedDescription)
                 }
             }
-            busy = false
             if additions.isEmpty {
+                busy = false
                 report(rejected.joined(separator: " "))
-            } else if additions.contains(where: { existing($0.file) != nil }) {
+            } else if additions.contains(where: { $0.listed || $0.unnamed }) {
+                // The file picker must be gone before another sheet can open.
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                busy = false
                 status = ""
-                waiting = additions
+                questions = DictionaryQuestions(additions: additions)
             } else {
-                save(additions, replacing: false)
+                busy = false
+                save(additions)
             }
         }
     }
@@ -80,27 +109,24 @@ final class DictionaryModel: ObservableObject {
         active.files.firstIndex { $0.name == file.name && $0.format == file.format }
     }
 
-    var duplicates: String {
-        waiting.filter { existing($0.file) != nil }.map { $0.file.name }.joined(separator: ", ")
-    }
-
     /// A replaced file keeps its place, language and type.
-    func save(_ additions: [Addition], replacing: Bool) {
-        waiting = []
+    func save(_ additions: [DictionaryAddition]) {
+        questions = nil
         var files = active.files
         var contents: [String: Data] = [:]
         var messages: [String] = []
-        for var addition in additions {
-            if replacing, let index = existing(addition.file) {
-                addition.file.id = files[index].id
-                addition.file.dialect = files[index].dialect
-                addition.file.type = files[index].type
-                files[index] = addition.file
+        for addition in additions {
+            var file = addition.file
+            if addition.replaces, let index = existing(file) {
+                file.id = files[index].id
+                file.dialect = files[index].dialect
+                file.type = files[index].type
+                files[index] = file
             } else {
-                files.append(addition.file)
+                files.append(file)
             }
-            contents[addition.file.id] = addition.contents
-            messages.append("\(addition.file.name) added. \(addition.file.summary).")
+            contents[file.id] = addition.contents
+            messages.append("\(file.name) added. \(file.summary).")
         }
         change(files: files, contents: contents, message: (messages + rejected).joined(separator: " "))
     }
@@ -161,7 +187,7 @@ struct DictionaryView: View {
             } header: {
                 Text("Your dictionaries")
             } footer: {
-                Text("Add NVDA dictionaries, such as default.dic, or Eloquence dictionaries. Eloqution recognizes the format. NVDA dictionaries are used first, from top to bottom. If several Eloquence dictionaries contain the same word, the lowest one in the list wins. Open a file to change its language or its place in the list.")
+                Text("Add NVDA dictionaries, such as default.dic, or Eloquence dictionaries. Eloqution recognizes the format. NVDA dictionaries are used first, from top to bottom. If several Eloquence dictionaries contain the same word, the lowest one in the list wins. Open a file to change its settings or its place in the list.")
             }
             Section {
                 Picker("Dictionary source", selection: Binding(
@@ -194,11 +220,8 @@ struct DictionaryView: View {
             case .failure(let error): model.report(error.localizedDescription)
             }
         }
-        .confirmationDialog("Already in the list: " + model.duplicates, isPresented: Binding(
-            get: { !model.waiting.isEmpty }, set: { if !$0 { model.waiting = [] } }),
-            titleVisibility: .visible, presenting: model.waiting) { additions in
-                Button("Replace") { model.save(additions, replacing: true) }
-                Button("Keep both") { model.save(additions, replacing: false) }
+        .sheet(item: $model.questions) { questions in
+            DictionaryQuestionsView(model: model, additions: questions.additions)
         }
         .confirmationDialog("Remove this dictionary?", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }),
@@ -223,6 +246,71 @@ struct DictionaryView: View {
     }
 }
 
+/// Asks only what the files themselves don't answer.
+struct DictionaryQuestionsView: View {
+    @ObservedObject var model: DictionaryModel
+    @State var additions: [DictionaryAddition]
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                ForEach($additions) { $addition in
+                    if addition.listed || addition.unnamed {
+                        Section {
+                            if addition.listed {
+                                Picker("Already in the list", selection: $addition.replaces) {
+                                    Text("Replace it").tag(true)
+                                    Text("Keep both").tag(false)
+                                }
+                            }
+                            if addition.unnamed && !addition.replaces {
+                                DictionaryKindPickers(file: $addition.file)
+                            }
+                        } header: {
+                            Text(addition.file.name)
+                        } footer: {
+                            if addition.unnamed && !addition.replaces {
+                                Text("This is an Eloquence dictionary, but its name doesn't say its language and type. Main matches a word exactly as written. Root also covers forms such as plurals. Abbreviations are for short forms. If you're not sure, choose Main.")
+                            }
+                        }
+                    }
+                }
+            }
+            #if os(macOS)
+            .formStyle(.grouped)
+            #endif
+            .navigationTitle("Add dictionaries")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { model.questions = nil }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") { model.save(additions) }
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 420, minHeight: 320)
+        #endif
+    }
+}
+
+private struct DictionaryKindPickers: View {
+    @Binding var file: DictionaryFile
+
+    var body: some View {
+        Picker("Language", selection: $file.dialect) {
+            if file.format == .nvda { Text("All languages").tag(Int32(0)) }
+            ForEach(ReLoqCatalog.languages) { Text($0.name).tag($0.dialect) }
+        }
+        if file.format == .eloquence {
+            Picker("Dictionary type", selection: $file.type) {
+                ForEach(DictionaryFile.types, id: \.0) { Text($0.1).tag($0.0) }
+            }
+        }
+    }
+}
+
 struct DictionaryFileView: View {
     @ObservedObject var model: DictionaryModel
     let id: String
@@ -240,17 +328,8 @@ struct DictionaryFileView: View {
                              file.skippedLines.map { String($0) }.joined(separator: ", ") +
                              (file.skipped > file.skippedLines.count ? " and more" : ""))
                     }
-                    Picker("Language", selection: Binding(
-                        get: { file.dialect }, set: { value in model.update(id) { $0.dialect = value } })) {
-                        if file.format == .nvda { Text("All languages").tag(Int32(0)) }
-                        ForEach(ReLoqCatalog.languages) { Text($0.name).tag($0.dialect) }
-                    }
-                    if file.format == .eloquence {
-                        Picker("Dictionary type", selection: Binding(
-                            get: { file.type }, set: { value in model.update(id) { $0.type = value } })) {
-                            ForEach(DictionaryFile.types, id: \.0) { Text($0.1).tag($0.0) }
-                        }
-                    }
+                    DictionaryKindPickers(file: Binding(
+                        get: { file }, set: { value in model.update(id) { $0 = value } }))
                 }
                 Section("Order") {
                     Text("\(index + 1) of \(model.active.files.count)")

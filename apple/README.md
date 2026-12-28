@@ -110,7 +110,7 @@ up to 8 MiB each. The app recognizes two formats:
   expressions written for Python may not work.
 * **Eloquence dictionaries** contain tab-separated words and pronunciations.
   A name such as `ENUmain.dic` or `ENUmain-places.dic` sets the language and
-  type. Otherwise the file starts as Main for the device's language. If
+  type. Otherwise the app asks, and suggests Main in the device's language. If
   several files contain the same word, the lowest one in the list wins.
 
 Open a file to change its language or type, move it or remove it. With
